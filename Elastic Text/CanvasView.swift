@@ -11,7 +11,7 @@ struct CanvasView: View {
     
     @State private var timer: Timer?
     @State private var t: CGFloat = 0
-    @State private var playing: Bool = false
+    @State private var playing: Bool = true
     
     @State private var canvasSize: CanvasSize = .reel
     @State private var previewWidth: CGFloat = 0
@@ -20,16 +20,9 @@ struct CanvasView: View {
         ZStack {
             VStack {
                 Canvas { context, size in
-                    let bg: CGRect = .init(x: 0, y: 0, width: size.width, height: size.height)
-                    context.fill(.init(bg), with: .color(.white))
-                    
-                    context.translateBy(x: size.width / 2, y: size.height / 2)
-                    
-                    let k = resolvePreviewScale()
-                    let r: CGFloat = k * 200
-                    let rect: CGRect = .init(x: -r, y: -r, width: 2 * r, height: 2 * r)
-                    let t: CGAffineTransform = .init(rotationAngle: sin(t))
-                    context.fill(.init(rect).applying(t), with: .color(.black))
+                    context.withCGContext { cgContext in
+                        Self.render(context: cgContext, size: size, t: t, scale: resolvePreviewScale())
+                    }
                 }
                 .aspectRatio(canvasSize.aspectRatio, contentMode: .fit)
                 .readingAxis(.width, with: $previewWidth)
@@ -59,6 +52,34 @@ struct CanvasView: View {
                         }
                     }
                 }
+                
+                // MARK: - Export
+                Button {
+                    let size = canvasSize.size
+                    let duration = 5.0 // seconds
+                    let frameRate = 30 // FPS
+                    
+                    showSavePanel { url in
+                        if let url {
+                            FileRenderer.renderVideo(
+                                outputURL: url,
+                                size: size,
+                                duration: duration,
+                                frameRate: frameRate
+                            ) { success in
+                                if success {
+                                    print("Video successfully rendered to \(url)")
+                                } else {
+                                    print("Failed to render video.")
+                                }
+                            }
+                        } else {
+                            print("User canceled file save.")
+                        }
+                    }
+                } label: {
+                    Label("Export", systemImage: "square.and.arrow.up")
+                }
             }
         }
         .onAppear {
@@ -73,6 +94,82 @@ struct CanvasView: View {
     // MARK: - Private
     private func resolvePreviewScale() -> CGFloat {
         return previewWidth / canvasSize.size.width
+    }
+    
+    private func showSavePanel(completion: @escaping (URL?) -> Void) {
+        let savePanel = NSSavePanel()
+        savePanel.title = "Choose File Save Location"
+        savePanel.allowedContentTypes = [.mpeg4Movie]
+        savePanel.canCreateDirectories = true
+        savePanel.nameFieldStringValue = "output.mp4" // Default file name
+
+        savePanel.begin { response in
+            if response == .OK {
+                completion(savePanel.url) // The selected file URL
+            } else {
+                completion(nil) // User canceled the operation
+            }
+        }
+    }
+    
+    // MARK: - Render
+    public static func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat = 1) {
+        
+        let bg: CGRect = .init(x: 0, y: 0, width: size.width, height: size.height)
+        context.setFillColor(.white)
+        context.fill([bg])
+        
+        context.translateBy(x: size.width / 2, y: size.height / 2)
+        
+        func rect(size: CGFloat, color: NSColor) {
+            let k = scale
+            let r: CGFloat = k * size
+            let rect: CGRect = .init(x: -r, y: -r, width: 2 * r, height: 2 * r)
+            var tx: CGAffineTransform = .init(rotationAngle: sin(t))
+            
+            context.setFillColor(color.cgColor)
+            context.addPath(.init(rect: rect, transform: &tx))
+            context.fillPath()
+        }
+        
+        rect(size: 200, color: .black)
+    }
+    
+    // MARK: - Pixel Buffer
+    public static func toPixelBuffer(size: CGSize, t: CGFloat) -> CVPixelBuffer? {
+        guard let pixelBuffer: CVPixelBuffer = .create(size: size) else { return nil }
+        
+        CVPixelBufferLockBaseAddress(pixelBuffer, .readOnly)
+        defer {
+            CVPixelBufferUnlockBaseAddress(pixelBuffer, .readOnly)
+        }
+        
+        guard let baseAddress = CVPixelBufferGetBaseAddress(pixelBuffer) else {
+            print("Failed to get base address of the pixel buffer.")
+            return nil
+        }
+        
+        let bytesPerRow = CVPixelBufferGetBytesPerRow(pixelBuffer)
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        let bitmapInfo = CGImageAlphaInfo.noneSkipFirst.rawValue
+        
+        guard let context = CGContext(
+            data: baseAddress,
+            width: Int(size.width),
+            height: Int(size.height),
+            bitsPerComponent: 8,
+            bytesPerRow: bytesPerRow,
+            space: colorSpace,
+            bitmapInfo: bitmapInfo
+        ) else {
+            print("Failed to create CGContext.")
+            return nil
+        }
+        
+        // Call the provided rendering function
+        Self.render(context: context, size: size, t: t)
+        
+        return pixelBuffer
     }
 }
 
