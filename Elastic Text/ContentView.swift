@@ -8,14 +8,27 @@
 import SwiftUI
 
 struct ContentView: View {
+    
+    @State private var showTrailingInspector: Bool = false
+    
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationSplitView {
+            // Sidebar
+        } detail: {
+            CanvasView()
+                .inspector(isPresented: $showTrailingInspector) {
+                    //
+                }
         }
-        .padding()
+        .toolbar {
+            HStack {
+                Button {
+                    showTrailingInspector.toggle()
+                } label: {
+                    Label("Show Inspector", systemImage: "info.circle")
+                }
+            }
+        }
     }
 }
 
