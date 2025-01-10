@@ -114,15 +114,17 @@ struct CanvasView: View {
     
     // MARK: - Render
     public static func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat = 1) {
-        let bg: CGRect = .init(x: 0, y: 0, width: size.width, height: size.height)
+        //
+        context.scaleBy(x: scale, y: scale)
+        let width = size.width / scale
+        let height = size.height / scale
+        
+        let bg: CGRect = .init(x: 0, y: 0, width: width, height: height)
         context.setFillColor(.white)
         context.fill([bg])
         
-        context.translateBy(x: size.width / 2, y: size.height / 2)
-        
-        context.scaleBy(x: scale, y: scale)
-        
         func rect(size: CGFloat, color: NSColor) {
+            context.translateBy(x: width / 2, y: height / 2)
             let r: CGFloat = size
             let rect: CGRect = .init(x: -r, y: -r, width: 2 * r, height: 2 * r)
             var tx: CGAffineTransform = .init(rotationAngle: sin(t))
@@ -130,6 +132,7 @@ struct CanvasView: View {
             context.setFillColor(color.cgColor)
             context.addPath(.init(rect: rect, transform: &tx))
             context.fillPath()
+            context.translateBy(x: -width / 2, y: -height / 2)
         }
         
         rect(size: 200, color: .black)
@@ -146,17 +149,29 @@ struct CanvasView: View {
         // Create a CTLine from the attributed string
         let line = CTLineCreateWithAttributedString(attributedString)
         
+        // Get typographic bounds
+        var ascent: CGFloat = 0
+        var descent: CGFloat = 0
+        var leading: CGFloat = 0
+        CTLineGetTypographicBounds(line, &ascent, &descent, &leading)
+        
+        let textSize = attributedString.size()
+        
+        context.translateBy(x: width / 2, y: height / 2)
+        let rect: CGRect = .init(x: -textSize.width/2, y: -textSize.height/2, width: textSize.width, height: textSize.height)
+        var tx: CGAffineTransform = .identity
+        
+        context.setFillColor(NSColor.blue.cgColor)
+        context.addPath(.init(rect: rect, transform: &tx))
+        context.fillPath()
+        context.translateBy(x: -width / 2, y: -height / 2)
+        
         // Save the current graphics state
         context.saveGState()
         
-        // Flip the text vertically for correct orientation in Core Graphics
-        context.textMatrix = .identity
-        context.scaleBy(x: 1, y: -1)
-        context.rotate(by: .pi / 8)
-        
-        // Set the text position and draw
-        context.textPosition = .init(x: -200, y: 200)
-        
+        context.translateBy(x: 0, y: height) // Move the origin to the top-left corner
+        context.scaleBy(x: 1.0, y: -1.0)    // Flip the y-axis
+        context.textPosition = .init(x: (width - textSize.width) / 2, y: (height - textSize.height) / 2 + descent)
         CTLineDraw(line, context)
         
         // Restore the graphics state
@@ -193,6 +208,10 @@ struct CanvasView: View {
             print("Failed to create CGContext.")
             return nil
         }
+        
+        // Does this really improve quality?
+        context.setAllowsAntialiasing(true)
+        context.setShouldAntialias(true)
         
         context.translateBy(x: 0, y: size.height) // Move the origin to the top-left corner
         context.scaleBy(x: 1.0, y: -1.0)    // Flip the y-axis
