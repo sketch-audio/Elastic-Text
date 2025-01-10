@@ -7,12 +7,24 @@
 
 import SwiftUI
 
+enum Value {
+    case continuous(value: CGFloat, range: ClosedRange<CGFloat>, `default`: CGFloat)
+    case string(value: String, `default`: String)
+    
+    func get() -> Any {
+        switch self {
+        case .continuous(let value, _, _):
+            return value
+        case .string(let value, _):
+            return value
+        }
+    }
+}
+
 class Parameter: ObservableObject, Identifiable {
     //
     let name: String
-    @Published var value: CGFloat
-    let range: ClosedRange<CGFloat>
-    let `default`: CGFloat
+    @Published var value: Value
     
     var key: String {
         name.camelCase()
@@ -20,9 +32,12 @@ class Parameter: ObservableObject, Identifiable {
     
     init(name: String, value: CGFloat, range: ClosedRange<CGFloat>, default: CGFloat) {
         self.name = name
-        self.value = value
-        self.range = range
-        self.default = `default`
+        self.value = .continuous(value: value, range: range, default: `default`)
+    }
+    
+    init(name: String, value: String, default: String) {
+        self.name = name
+        self.value = .string(value: value, default: value)
     }
 }
 

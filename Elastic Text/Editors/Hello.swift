@@ -13,8 +13,8 @@ class Hello: Editor {
     
     let allParameters: AllParameters = .init(groups: [
         .init(name: "Rectangle", parameters: [
+            .init(name: "Text", value: "Hello, world.", default: "Hello, world."),
             .init(name: "Size", value: 100, range: 0...500, default: 100),
-            .init(name: "Speed", value: 100, range: 0...500, default: 100)
         ])
     ])
     
@@ -40,12 +40,13 @@ class Hello: Editor {
             context.translateBy(x: -width / 2, y: -height / 2)
         }
         
-        let size = allParameters.rectangle?.size?.value ?? 100
+        let size = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100
         rect(size: size, color: .black)
         
+        let string = allParameters.rectangle?.text?.value.get() as? String ?? ""
         // Create an NSAttributedString with the specified attributes
         let attributedString = NSAttributedString(
-            string: "Hello, world.",
+            string: string,
             attributes: [
                 .foregroundColor: NSColor.red,
                 .font: NSFont(name: "SF Pro", size: 100)!

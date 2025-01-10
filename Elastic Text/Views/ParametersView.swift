@@ -17,6 +17,8 @@ struct ParametersView<E: Editor>: View {
                 VStack {
                     ForEach(group.parameters) { parameter in
                         ParameterControl(parameter: parameter)
+                            .padding([.leading, .trailing])
+                            .padding([.top, .bottom], 4)
                     }
                 }
             }
@@ -31,10 +33,27 @@ struct ParameterControl: View {
     @ObservedObject var parameter: Parameter
     
     var body: some View {
-        HStack {
-            Text(parameter.name)
-            Slider(value: $parameter.value, in: parameter.range)
-            Text(String(format: "%.0f", parameter.value))
+        switch parameter.value {
+        case .continuous(let value, let range, let `default`):
+            // Unfortunately we have to reconstitute the bindings here inline...
+            let binding: Binding<CGFloat> = .init(
+                get: { value },
+                set: { parameter.value = .continuous(value: $0, range: range, default: `default`) }
+            )
+            HStack {
+                Text(parameter.name)
+                Slider(value: binding, in: range)
+                Text(String(format: "%.0f", value))
+            }
+        case .string(let value, let `default`):
+            let binding: Binding<String> = .init(
+                get: { value },
+                set: {  parameter.value = .string(value: $0, default: `default`) }
+            )
+            HStack {
+                Text(parameter.name)
+                TextField(parameter.name, text: binding)
+            }
         }
     }
 }

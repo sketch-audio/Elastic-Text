@@ -14,7 +14,6 @@ class Goodbye: Editor {
     let allParameters: AllParameters = .init(groups: [
         .init(name: "Rectangle", parameters: [
             .init(name: "Size", value: 100, range: 0...500, default: 100),
-            .init(name: "Speed", value: 100, range: 0...500, default: 100)
         ])
     ])
     
@@ -40,7 +39,7 @@ class Goodbye: Editor {
             context.translateBy(x: -width / 2, y: -height / 2)
         }
         
-        let size = allParameters.rectangle?.size?.value ?? 100
+        let size = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100
         rect(size: size, color: .black)
         
         // Create an NSAttributedString with the specified attributes

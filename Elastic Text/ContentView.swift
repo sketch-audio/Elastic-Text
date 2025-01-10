@@ -10,18 +10,22 @@ import SwiftUI
 struct ContentView: View {
     
     @State private var currentEditor: EditorType = .hello
-    @State private var showTrailingInspector: Bool = false
+    @State private var showTrailingInspector: Bool = true
     
     var body: some View {
         NavigationSplitView {
             // Sidebar
             VStack {
                 ForEach(EditorType.allCases) { type in
-                    Button {
-                        currentEditor = type
-                    } label: {
-                        Text(type.name)
+                    HStack {
+                        Button {
+                            currentEditor = type
+                        } label: {
+                            Text(type.name)
+                        }
+                        Spacer()
                     }
+                    .padding([.leading, .trailing])
                 }
             }
         } detail: {
@@ -40,7 +44,7 @@ struct ContentView: View {
     
     @ViewBuilder
     private func makeCanvas() -> some View {
-        //
+        // Not a fan of this AnyEditor thing, but oh well.
         let editor = switch currentEditor {
         case .hello: AnyEditor(Hello())
         case .goodbye: AnyEditor(Goodbye())
