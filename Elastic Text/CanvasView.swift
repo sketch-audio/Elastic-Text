@@ -114,16 +114,16 @@ struct CanvasView: View {
     
     // MARK: - Render
     public static func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat = 1) {
-        
         let bg: CGRect = .init(x: 0, y: 0, width: size.width, height: size.height)
         context.setFillColor(.white)
         context.fill([bg])
         
         context.translateBy(x: size.width / 2, y: size.height / 2)
         
+        context.scaleBy(x: scale, y: scale)
+        
         func rect(size: CGFloat, color: NSColor) {
-            let k = scale
-            let r: CGFloat = k * size
+            let r: CGFloat = size
             let rect: CGRect = .init(x: -r, y: -r, width: 2 * r, height: 2 * r)
             var tx: CGAffineTransform = .init(rotationAngle: sin(t))
             
@@ -133,6 +133,34 @@ struct CanvasView: View {
         }
         
         rect(size: 200, color: .black)
+        
+        // Create an NSAttributedString with the specified attributes
+        let attributedString = NSAttributedString(
+            string: "Hello, world.",
+            attributes: [
+                .foregroundColor: NSColor.red,
+                .font: NSFont(name: "SF Pro", size: 100)!
+            ]
+        )
+        
+        // Create a CTLine from the attributed string
+        let line = CTLineCreateWithAttributedString(attributedString)
+        
+        // Save the current graphics state
+        context.saveGState()
+        
+        // Flip the text vertically for correct orientation in Core Graphics
+        context.textMatrix = .identity
+        context.scaleBy(x: 1, y: -1)
+        context.rotate(by: .pi / 8)
+        
+        // Set the text position and draw
+        context.textPosition = .init(x: -200, y: 200)
+        
+        CTLineDraw(line, context)
+        
+        // Restore the graphics state
+        context.restoreGState()
     }
     
     // MARK: - Pixel Buffer
@@ -165,6 +193,9 @@ struct CanvasView: View {
             print("Failed to create CGContext.")
             return nil
         }
+        
+        context.translateBy(x: 0, y: size.height) // Move the origin to the top-left corner
+        context.scaleBy(x: 1.0, y: -1.0)    // Flip the y-axis
         
         // Call the provided rendering function
         Self.render(context: context, size: size, t: t)
