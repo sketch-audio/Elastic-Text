@@ -13,6 +13,42 @@ protocol Editor {
     func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat)
 }
 
+// MARK: - Editor Types
+enum EditorType: Int, CaseIterable, Identifiable {
+    case hello = 0, goodbye
+    
+    var name: String {
+        switch self {
+        case .hello:
+            "Hello"
+        case .goodbye:
+            "Goodbye"
+        }
+    }
+    
+    var id: Int {
+        rawValue
+    }
+}
+
+// MARK: - AnyEditor
+class AnyEditor: Editor {
+    //
+    var name: String
+    var allParameters: AllParameters
+    var _render: (CGContext, CGSize, CGFloat, CGFloat) -> Void
+    
+    init<E: Editor>(_ editor: E) {
+        name = editor.name
+        allParameters = editor.allParameters
+        _render = editor.render
+    }
+    
+    func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat) {
+        _render(context, size, t, scale)
+    }
+}
+
 // MARK: - Pixel Buffer
 func toPixelBuffer<E: Editor>(editor: E, size: CGSize, t: CGFloat) -> CVPixelBuffer? {
     guard let pixelBuffer: CVPixelBuffer = .create(size: size) else { return nil }

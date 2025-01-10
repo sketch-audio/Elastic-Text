@@ -9,18 +9,23 @@ import SwiftUI
 
 struct ContentView: View {
     
-    let editor: Hello = .init()
-    
+    @State private var currentEditor: EditorType = .hello
     @State private var showTrailingInspector: Bool = false
     
     var body: some View {
         NavigationSplitView {
             // Sidebar
-        } detail: {
-            CanvasView(editor: editor)
-                .inspector(isPresented: $showTrailingInspector) {
-                    ParametersView(editor: editor)
+            VStack {
+                ForEach(EditorType.allCases) { type in
+                    Button {
+                        currentEditor = type
+                    } label: {
+                        Text(type.name)
+                    }
                 }
+            }
+        } detail: {
+            makeCanvas()
         }
         .toolbar {
             HStack {
@@ -31,6 +36,20 @@ struct ContentView: View {
                 }
             }
         }
+    }
+    
+    @ViewBuilder
+    private func makeCanvas() -> some View {
+        //
+        let editor = switch currentEditor {
+        case .hello: AnyEditor(Hello())
+        case .goodbye: AnyEditor(Goodbye())
+        }
+        
+        CanvasView(editor: editor)
+            .inspector(isPresented: $showTrailingInspector) {
+                ParametersView(editor: editor)
+            }
     }
 }
 

@@ -5,8 +5,7 @@
 //  Created by Ryan Robinson on 1/10/25.
 //
 
-import Combine
-import SwiftUI
+import Cocoa
 
 class Hello: Editor {
     
