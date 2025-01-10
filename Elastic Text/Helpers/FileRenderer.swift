@@ -10,7 +10,7 @@ import Cocoa
 
 struct FileRenderer {
     ///
-    static func renderVideo(outputURL: URL, size: CGSize, duration: TimeInterval, frameRate: Int, completion: @escaping (Bool) -> Void) {
+    static func renderVideo<E: Editor>(editor: E, outputURL: URL, size: CGSize, duration: TimeInterval, frameRate: Int, completion: @escaping (Bool) -> Void) {
         let videoWriter = try! AVAssetWriter(outputURL: outputURL, fileType: .mp4)
         
         // Video settings
@@ -35,7 +35,7 @@ struct FileRenderer {
             while writerInput.isReadyForMoreMediaData && frameCount < numFrames {
                 autoreleasepool {
                     let time = Double(frameCount) * frameDuration
-                    if let pixelBuffer = CanvasView.toPixelBuffer(size: size, t: time) {
+                    if let pixelBuffer = toPixelBuffer(editor: editor, size: size, t: time) {
                         let presentationTime = CMTime(value: Int64(frameCount), timescale: Int32(frameRate))
                         pixelBufferAdaptor.append(pixelBuffer, withPresentationTime: presentationTime)
                     }

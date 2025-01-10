@@ -9,15 +9,17 @@ import SwiftUI
 
 struct ContentView: View {
     
+    let editor: Hello = .init()
+    
     @State private var showTrailingInspector: Bool = false
     
     var body: some View {
         NavigationSplitView {
             // Sidebar
         } detail: {
-            CanvasView()
+            CanvasView(editor: editor)
                 .inspector(isPresented: $showTrailingInspector) {
-                    //
+                    ParametersView(editor: editor)
                 }
         }
         .toolbar {
