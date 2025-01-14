@@ -58,8 +58,8 @@ struct CanvasView<E: Editor>: View {
                 // MARK: - Export
                 Button {
                     let size = canvasSize.size
-                    let duration = 5.0 // seconds
-                    let frameRate = 30 // FPS
+                    let duration = 12.0 // seconds
+                    let frameRate = 60 // FPS
                     
                     showSavePanel { url in
                         if let url {
@@ -107,9 +107,9 @@ struct CanvasView<E: Editor>: View {
     private func showSavePanel(completion: @escaping (URL?) -> Void) {
         let savePanel = NSSavePanel()
         savePanel.title = "Choose File Save Location"
-        savePanel.allowedContentTypes = [.mpeg4Movie]
+        savePanel.allowedContentTypes = [.movie]
         savePanel.canCreateDirectories = true
-        savePanel.nameFieldStringValue = "output.mp4" // Default file name
+        savePanel.nameFieldStringValue = "output.mov" // Default file name
 
         savePanel.begin { response in
             if response == .OK {

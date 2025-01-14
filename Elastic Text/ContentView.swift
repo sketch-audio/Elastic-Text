@@ -48,6 +48,7 @@ struct ContentView: View {
         let editor = switch currentEditor {
         case .hello: AnyEditor(Hello())
         case .cube: AnyEditor(Cube())
+        case .circle: AnyEditor(Circle())
         }
         
         CanvasView(editor: editor)

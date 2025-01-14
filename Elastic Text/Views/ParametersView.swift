@@ -54,6 +54,19 @@ struct ParameterControl: View {
                 Text(parameter.name)
                 TextField(parameter.name, text: binding)
             }
+        case .color(let value, let `default`):
+            let binding: Binding<Color> = .init(
+                get: { Color(nsColor: value) },
+                set: { parameter.value = .color(value: NSColor($0), default: `default`) }
+            )
+            HStack {
+                ColorPicker(selection: binding) {
+                    HStack {
+                        Text(parameter.name)
+                        Spacer()
+                    }
+                }
+            }
         }
     }
 }

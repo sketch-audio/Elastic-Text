@@ -11,11 +11,11 @@ import Cocoa
 struct FileRenderer {
     ///
     static func renderVideo<E: Editor>(editor: E, outputURL: URL, size: CGSize, duration: TimeInterval, frameRate: Int, completion: @escaping (Bool) -> Void) {
-        let videoWriter = try! AVAssetWriter(outputURL: outputURL, fileType: .mp4)
+        let videoWriter = try! AVAssetWriter(outputURL: outputURL, fileType: .mov)
         
         // Video settings
         let settings: [String: Any] = [
-            AVVideoCodecKey: AVVideoCodecType.h264,
+            AVVideoCodecKey: AVVideoCodecType.proRes422,
             AVVideoWidthKey: size.width,
             AVVideoHeightKey: size.height
         ]
