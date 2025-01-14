@@ -18,6 +18,12 @@ struct CanvasView<E: Editor>: View {
     @State private var canvasSize: CanvasSize = .reel
     @State private var previewWidth: CGFloat = 0
     
+    // Export
+    @State private var fileType: FileType = .mp4
+    @State private var codec: Codec = .hevc
+    @State private var frameRate: FrameRate = ._60
+    @State private var duration: Int = 10
+    
     var body: some View {
         ZStack {
             VStack {
@@ -56,32 +62,48 @@ struct CanvasView<E: Editor>: View {
                 }
                 
                 // MARK: - Export
-                Button {
-                    let size = canvasSize.size
-                    let duration = 12.0 // seconds
-                    let frameRate = 60 // FPS
-                    
-                    showSavePanel { url in
-                        if let url {
-                            FileRenderer.renderVideo(
-                                editor: editor,
-                                outputURL: url,
-                                size: size,
-                                duration: duration,
-                                frameRate: frameRate
-                            ) { success in
-                                if success {
-                                    print("Video successfully rendered to \(url)")
-                                } else {
-                                    print("Failed to render video.")
-                                }
-                            }
-                        } else {
-                            print("User canceled file save.")
+                HStack {
+                    Picker("File Type", selection: $fileType) {
+                        ForEach(FileType.allCases) {
+                            Text($0.description)
+                                .tag($0)
                         }
                     }
-                } label: {
-                    Label("Export", systemImage: "square.and.arrow.up")
+                    Picker("Codec", selection: $codec) {
+                        ForEach(fileType.allowedCodecs) {
+                            Text($0.description)
+                                .tag($0)
+                        }
+                    }
+                    HStack {
+                        Text("Duration")
+                        Slider(value: .convert($duration), in: 1...30)
+                        Text("\(duration) s")
+                    }
+                    Picker("Frame Rate", selection: $frameRate) {
+                        ForEach(FrameRate.allCases) {
+                            Text($0.description)
+                                .tag($0)
+                        }
+                    }
+                    Button {
+                        //
+                        let spec: FileRenderer.Spec = .init(
+                            fileType: fileType.avFileType,
+                            codec: codec.avVideoCodecType,
+                            size: canvasSize.size,
+                            duration: Double(duration),
+                            frameRate: frameRate.value
+                        )
+                        
+                        showSavePanel { url in
+                            if let url {
+                               FileRenderer.renderVideo(for: editor, to: url, with: spec)
+                            }
+                        }
+                    } label: {
+                        Label("Export", systemImage: "square.and.arrow.up")
+                    }
                 }
             }
         }
@@ -97,6 +119,12 @@ struct CanvasView<E: Editor>: View {
             timer?.invalidate()
             timer = nil
         }
+        .onChange(of: fileType) {
+            // Make sure we have a compatible codec, if switching away from .mov, for example.
+            if !fileType.allowedCodecs.contains(codec) {
+                codec = .hevc
+            }
+        }
     }
     
     // MARK: - Private
@@ -106,16 +134,20 @@ struct CanvasView<E: Editor>: View {
     
     private func showSavePanel(completion: @escaping (URL?) -> Void) {
         let savePanel = NSSavePanel()
-        savePanel.title = "Choose File Save Location"
-        savePanel.allowedContentTypes = [.movie]
+         
+        savePanel.title = "Export File"
+        savePanel.allowedContentTypes = [fileType.utType]
         savePanel.canCreateDirectories = true
-        savePanel.nameFieldStringValue = "output.mov" // Default file name
+        savePanel.isExtensionHidden = true
+        savePanel.allowsOtherFileTypes = false
+        savePanel.nameFieldLabel = "File Name:"
+        savePanel.nameFieldStringValue = "output"
 
         savePanel.begin { response in
             if response == .OK {
-                completion(savePanel.url) // The selected file URL
+                completion(savePanel.url)
             } else {
-                completion(nil) // User canceled the operation
+                completion(nil)
             }
         }
     }
