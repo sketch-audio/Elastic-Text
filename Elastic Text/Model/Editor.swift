@@ -10,7 +10,7 @@ import Cocoa
 protocol Editor {
     var name: String { get }
     var allParameters: AllParameters { get }
-    func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat)
+    func render(context: CGContext, size: CGSize, t: CGFloat)
 }
 
 // MARK: - Editor Types
@@ -40,7 +40,7 @@ class AnyEditor: Editor {
     //
     var name: String
     var allParameters: AllParameters
-    var _render: (CGContext, CGSize, CGFloat, CGFloat) -> Void
+    var _render: (CGContext, CGSize, CGFloat) -> Void
     
     init<E: Editor>(_ editor: E) {
         name = editor.name
@@ -48,8 +48,8 @@ class AnyEditor: Editor {
         _render = editor.render
     }
     
-    func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat) {
-        _render(context, size, t, scale)
+    func render(context: CGContext, size: CGSize, t: CGFloat) {
+        _render(context, size, t)
     }
 }
 
@@ -92,7 +92,7 @@ func toPixelBuffer<E: Editor>(editor: E, size: CGSize, t: CGFloat) -> CVPixelBuf
     context.scaleBy(x: 1.0, y: -1.0)    // Flip the y-axis
     
     // Call the provided rendering function
-    editor.render(context: context, size: size, t: t, scale: 1)
+    editor.render(context: context, size: size, t: t)
     
     return pixelBuffer
 }

@@ -20,14 +20,11 @@ class Cube: Editor {
         ])
     ])
     
-    func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat) {
+    func render(context: CGContext, size: CGSize, t: CGFloat) {
         
         let rect: CGRect = .init(x: 0, y: 0, width: size.width, height: size.height)
         
-        //
-        let bg: CGRect = .init(x: 0, y: 0, width: size.width, height: size.height)
-        context.setFillColor(.white)
-        context.fill([bg])
+        context.background(.white, size: size)
         
         // Define the cube vertices in 3D space (x, y, z)
         let size: CGFloat = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100

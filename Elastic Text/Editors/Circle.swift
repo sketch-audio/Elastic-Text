@@ -23,26 +23,21 @@ class Circle: Editor {
         ])
     ])
     
-    func render(context: CGContext, size: CGSize, t: CGFloat, scale: CGFloat) {
+    func render(context: CGContext, size: CGSize, t: CGFloat) {
         //
-        context.scaleBy(x: scale, y: scale)
-        let width = size.width / scale
-        let height = size.height / scale
-        
         let bgColor = allParameters.rectangle?.bgColor?.value.get() as? NSColor ?? .white
         let textColor = allParameters.rectangle?.textColor?.value.get() as? NSColor ?? .black
-
-        let bg: CGRect = .init(x: 0, y: 0, width: width, height: height)
-        context.setFillColor(bgColor.cgColor)
-        context.fill([bg])
+        
+        context.background(bgColor.cgColor, size: size)
+        
         
         let text = allParameters.rectangle?.text?.value.get() as? String ?? ""
-        let size = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100
+        let sz = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100
         
         // Create a CTFont from the UIFont
-        let ctFont = CTFontCreateWithName("SF Pro" as CFString, size, nil)
+        let ctFont = CTFontCreateWithName("SF Pro" as CFString, sz, nil)
         
-        context.translateBy(x: 0, y: height) // Move the origin to the top-left corner
+        context.translateBy(x: 0, y: size.height) // Move the origin to the top-left corner
         context.scaleBy(x: 1.0, y: -1.0)    // Flip the y-axis
         
         // Save the current graphics state

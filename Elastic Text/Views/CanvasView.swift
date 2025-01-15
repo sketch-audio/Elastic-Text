@@ -29,7 +29,9 @@ struct CanvasView<E: Editor>: View {
             VStack {
                 Canvas { context, size in
                     context.withCGContext { cgContext in
-                        editor.render(context: cgContext, size: size, t: t, scale: resolvePreviewScale())
+                        let scale = resolvePreviewScale()
+                        cgContext.scaleBy(x: scale, y: scale)
+                        editor.render(context: cgContext, size: canvasSize.size, t: t)
                     }
                 }
                 .aspectRatio(canvasSize.aspectRatio, contentMode: .fit)
