@@ -15,7 +15,7 @@ protocol Editor {
 
 // MARK: - Editor Types
 enum EditorType: Int, CaseIterable, Identifiable {
-    case hello = 0, cube, circle
+    case hello = 0, cube, circle, xyz
     
     var name: String {
         switch self {
@@ -25,6 +25,8 @@ enum EditorType: Int, CaseIterable, Identifiable {
             "Cube"
         case .circle:
             "Circle"
+        case .xyz:
+            "XYZ"
         }
     }
     
