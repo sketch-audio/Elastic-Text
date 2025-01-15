@@ -11,8 +11,8 @@ class Cube: Editor {
     
     let name: String = "Cube"
     
-    let allParameters: AllParameters = .init(groups: [
-        .init(name: "Rectangle", parameters: [
+    let params: AllParameters = .init(groups: [
+        .init(name: "Main", parameters: [
             .init(name: "Size", value: 100, range: 0...500, default: 100),
             .init(name: "Yaw", value: 0, range: -90...90, default: 0),
             .init(name: "Pitch", value: 0, range: -90...90, default: 0),
@@ -27,7 +27,7 @@ class Cube: Editor {
         context.background(.white, size: size)
         
         // Define the cube vertices in 3D space (x, y, z)
-        let size: CGFloat = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100
+        let size: CGFloat = params.main?.size?.value.get() as? CGFloat ?? 100
         let vertices = [
             CGPoint3D(x: -size, y: -size, z: -size),
             CGPoint3D(x: size, y: -size, z: -size),
@@ -39,9 +39,9 @@ class Cube: Editor {
             CGPoint3D(x: -size, y: size, z: size),
         ]
         
-        let yaw = allParameters.rectangle?.yaw?.value.get() as? CGFloat ?? 0
-        let pitch = allParameters.rectangle?.pitch?.value.get() as? CGFloat ?? 0
-        let roll = allParameters.rectangle?.roll?.value.get() as? CGFloat ?? 0
+        let yaw = params.main?.yaw?.value.get() as? CGFloat ?? 0
+        let pitch = params.main?.pitch?.value.get() as? CGFloat ?? 0
+        let roll = params.main?.roll?.value.get() as? CGFloat ?? 0
 
         // Apply camera rotation to the vertices
         let rotatedVertices = vertices.map { rotate3DPoint($0, yaw: yaw, pitch: pitch, roll: roll) }

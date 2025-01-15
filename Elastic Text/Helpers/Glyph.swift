@@ -161,7 +161,7 @@ class Glyph {
 ///   - angleZ: Rotation angle around the Z-axis (in radians)
 /// - Returns: A new `CGPath` after applying the 3D transformation and projection
 func transformCGPath(_ path: CGPath, angleX: CGFloat, angleY: CGFloat, angleZ: CGFloat, fov: CGFloat = 500, distance: CGFloat = 1000) -> CGPath {
-    var transformedPath = CGMutablePath()
+    let transformedPath = CGMutablePath()
     
     // Define 3D rotation matrices
     let rotationX: [[CGFloat]] = [

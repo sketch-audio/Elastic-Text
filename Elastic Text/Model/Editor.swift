@@ -9,7 +9,7 @@ import Cocoa
 
 protocol Editor {
     var name: String { get }
-    var allParameters: AllParameters { get }
+    var params: AllParameters { get }
     func render(context: CGContext, size: CGSize, t: CGFloat)
 }
 
@@ -39,12 +39,12 @@ enum EditorType: Int, CaseIterable, Identifiable {
 class AnyEditor: Editor {
     //
     var name: String
-    var allParameters: AllParameters
+    var params: AllParameters
     var _render: (CGContext, CGSize, CGFloat) -> Void
     
     init<E: Editor>(_ editor: E) {
         name = editor.name
-        allParameters = editor.allParameters
+        params = editor.params
         _render = editor.render
     }
     

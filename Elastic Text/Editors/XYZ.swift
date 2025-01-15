@@ -13,8 +13,8 @@ class XYZ: Editor {
     
     let name: String = "XYZ"
     
-    let allParameters: AllParameters = .init(groups: [
-        .init(name: "Rectangle", parameters: [
+    let params: AllParameters = .init(groups: [
+        .init(name: "Main", parameters: [
             .init(name: "Text", value: "Hello, world.", default: "Hello, world."),
             .init(name: "Size", value: 800, range: 0...1000, default: 800),
             .init(name: "x Offset", value: 0, range: -2000...2000, default: 0),
@@ -29,13 +29,13 @@ class XYZ: Editor {
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         
-        let bgColor = allParameters.rectangle?.bgColor?.value.get() as? NSColor ?? .white
-        let textColor = allParameters.rectangle?.textColor?.value.get() as? NSColor ?? .black
+        let bgColor = params.main?.bgColor?.value.get() as? NSColor ?? .white
+        //let textColor = params.main?.textColor?.value.get() as? NSColor ?? .black
 
         context.background(bgColor.cgColor, size: size)
         
-        let text = allParameters.rectangle?.text?.value.get() as? String ?? ""
-        let sz = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100
+        let text = params.main?.text?.value.get() as? String ?? ""
+        let sz = params.main?.size?.value.get() as? CGFloat ?? 100
         
         // Create a CTFont from the UIFont
         let ctFont = CTFontCreateWithName("SF Pro" as CFString, sz, nil)
@@ -46,14 +46,14 @@ class XYZ: Editor {
         // Save the current graphics state
         context.saveGState()
         
-        let xOff = allParameters.rectangle?.xOffset?.value.get() as? CGFloat ?? 0
-        let yOff = allParameters.rectangle?.yOffset?.value.get() as? CGFloat ?? 0
+        let xOff = params.main?.xOffset?.value.get() as? CGFloat ?? 0
+        let yOff = params.main?.yOffset?.value.get() as? CGFloat ?? 0
         let pos: CGPoint = .init(x: xOff, y: yOff)
         let setter: TextSetter = .init(text: text, fontProvider: { _, _ in ctFont })
         
-        let x = allParameters.rectangle?.x?.value.get() as? CGFloat ?? 0
-        let y = allParameters.rectangle?.y?.value.get() as? CGFloat ?? 0
-        let z = allParameters.rectangle?.z?.value.get() as? CGFloat ?? 0
+        let x = params.main?.x?.value.get() as? CGFloat ?? 0
+        let y = params.main?.y?.value.get() as? CGFloat ?? 0
+        let z = params.main?.z?.value.get() as? CGFloat ?? 0
         context.translateBy(x: pos.x, y: pos.y)
         setter.drawRot(in: context, x: x, y: y, z: z)
         

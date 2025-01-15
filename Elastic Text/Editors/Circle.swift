@@ -11,8 +11,8 @@ class Circle: Editor {
     
     let name: String = "Circle"
     
-    let allParameters: AllParameters = .init(groups: [
-        .init(name: "Rectangle", parameters: [
+    let params: AllParameters = .init(groups: [
+        .init(name: "Main", parameters: [
             .init(name: "Text", value: "Hello, world.", default: "Hello, world."),
             .init(name: "Size", value: 800, range: 0...1000, default: 800),
             .init(name: "Rotation", value: 12.5, range: -50...50, default: 12.5),
@@ -25,14 +25,14 @@ class Circle: Editor {
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         //
-        let bgColor = allParameters.rectangle?.bgColor?.value.get() as? NSColor ?? .white
-        let textColor = allParameters.rectangle?.textColor?.value.get() as? NSColor ?? .black
+        let bgColor = params.main?.bgColor?.value.get() as? NSColor ?? .white
+        let textColor = params.main?.textColor?.value.get() as? NSColor ?? .black
         
         context.background(bgColor.cgColor, size: size)
         
         
-        let text = allParameters.rectangle?.text?.value.get() as? String ?? ""
-        let sz = allParameters.rectangle?.size?.value.get() as? CGFloat ?? 100
+        let text = params.main?.text?.value.get() as? String ?? ""
+        let sz = params.main?.size?.value.get() as? CGFloat ?? 100
         
         // Create a CTFont from the UIFont
         let ctFont = CTFontCreateWithName("SF Pro" as CFString, sz, nil)
@@ -43,9 +43,9 @@ class Circle: Editor {
         // Save the current graphics state
         context.saveGState()
         
-        let xOff = allParameters.rectangle?.xOffset?.value.get() as? CGFloat ?? 0
-        let yOff = allParameters.rectangle?.yOffset?.value.get() as? CGFloat ?? 0
-        let rot = allParameters.rectangle?.rotation?.value.get() as? CGFloat ?? 100
+        let xOff = params.main?.xOffset?.value.get() as? CGFloat ?? 0
+        let yOff = params.main?.yOffset?.value.get() as? CGFloat ?? 0
+        let rot = params.main?.rotation?.value.get() as? CGFloat ?? 100
         let pos: CGPoint = .init(x: xOff, y: yOff)
         let tx: CGAffineTransform = .init(rotationAngle: (rot * t / 360) * 2 * .pi)
         let setter: TextSetter = .init(text: text, fontProvider: { _, _ in ctFont })

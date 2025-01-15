@@ -13,7 +13,7 @@ struct ParametersView<E: Editor>: View {
     
     var body: some View {
         VStack {
-            ForEach(editor.allParameters.groups) { group in
+            ForEach(editor.params.groups) { group in
                 VStack {
                     ForEach(group.parameters) { parameter in
                         ParameterControl(parameter: parameter)
