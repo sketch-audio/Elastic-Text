@@ -19,9 +19,9 @@ class XYZ: Editor {
             .init(name: "Size", value: 800, range: 0...1000, default: 800),
             .init(name: "x Offset", value: 0, range: -2000...2000, default: 0),
             .init(name: "y Offset", value: 0, range: -2000...2000, default: 0),
-            .init(name: "X", value: 0, range: -CGFloat.pi...CGFloat.pi, default: 0),
-            .init(name: "Y", value: 0, range: -CGFloat.pi...CGFloat.pi, default: 0),
-            .init(name: "Z", value: 0, range: -CGFloat.pi...CGFloat.pi, default: 0),
+            .init(name: "X", value: 0, range: -3.14159...3.14159, default: 0),
+            .init(name: "Y", value: 0, range: -3.14159...3.14159, default: 0),
+            .init(name: "Z", value: 0, range: -3.14159...3.14159, default: 0),
             .init(name: "Text Color", value: NSColor.black, default: NSColor.black),
             .init(name: "BG Color", value: NSColor.white, default: NSColor.white),
         ])
