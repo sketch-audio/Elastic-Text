@@ -47,6 +47,7 @@ struct ContentView: View {
         // Not a fan of this AnyEditor thing, but oh well.
         let editor = switch currentEditor {
         case .hello: AnyEditor(Hello())
+        case .centerText: AnyEditor(CenterText())
         case .cube: AnyEditor(Cube())
         case .circle: AnyEditor(Circle())
         case .xyz: AnyEditor(XYZ())

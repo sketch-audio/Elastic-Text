@@ -23,4 +23,14 @@ extension CGAffineTransform {
     func shearY(_ sy: CGFloat) -> CGAffineTransform {
         self.concatenating(.init(shearY: sy))
     }
+    
+    func flipX(width: CGFloat) -> CGAffineTransform {
+        self.translatedBy(x: width, y: 0)
+            .scaledBy(x: -1, y: 1)
+    }
+    
+    func flipY(height: CGFloat) -> CGAffineTransform {
+        self.translatedBy(x: 0, y: height)
+            .scaledBy(x: 1, y: -1)
+    }
 }

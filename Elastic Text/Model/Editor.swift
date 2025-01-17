@@ -15,12 +15,14 @@ protocol Editor {
 
 // MARK: - Editor Types
 enum EditorType: Int, CaseIterable, Identifiable {
-    case hello = 0, cube, circle, xyz
+    case hello = 0, centerText, cube, circle, xyz
     
     var name: String {
         switch self {
         case .hello:
             "Hello"
+        case .centerText:
+            "Center Text"
         case .cube:
             "Cube"
         case .circle:
