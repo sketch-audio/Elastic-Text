@@ -35,12 +35,11 @@ class TextSetter {
         size = .init(width: sizeX, height: sizeY)
     }
     
-    func draw(in context: CGContext, canvasSize: CGSize, textMode: TextMode = .center) {
+    func draw(in context: CGContext, textMode: TextMode = .center) {
         context.saveGState()
         defer { context.restoreGState() }
         
         // Text is flipped
-        //context.translateBy(x: 0, y: canvasSize.height)
         context.scaleBy(x: 1.0, y: -1.0)
         
         let isCenter = textMode == .center

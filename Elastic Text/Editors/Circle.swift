@@ -54,7 +54,7 @@ class Circle: Editor {
         for angle in [CGFloat.zero, .pi / 2, .pi, .pi * 3 / 2] {
             context.textMatrix = tx.rotated(by: angle)
             context.textPosition = pos
-            setter.draw(in: context, canvasSize: size)
+            setter.draw(in: context)
         }
         
         // Restore the graphics state
