@@ -33,39 +33,61 @@ struct ParameterControl: View {
     @ObservedObject var parameter: Parameter
     
     var body: some View {
-        switch parameter.value {
-        case .continuous(let value, let range, let `default`):
-            // Unfortunately we have to reconstitute the bindings here inline...
-            let binding: Binding<CGFloat> = .init(
-                get: { value },
-                set: { parameter.value = .continuous(value: $0, range: range, default: `default`) }
-            )
-            HStack {
-                Text(parameter.name)
-                Slider(value: binding, in: range)
-                Text(String(format: "%.0f", value))
-            }
-        case .string(let value, let `default`):
-            let binding: Binding<String> = .init(
-                get: { value },
-                set: {  parameter.value = .string(value: $0, default: `default`) }
-            )
-            HStack {
-                Text(parameter.name)
-                TextField(parameter.name, text: binding)
-            }
-        case .color(let value, let `default`):
-            let binding: Binding<Color> = .init(
-                get: { Color(nsColor: value) },
-                set: { parameter.value = .color(value: NSColor($0), default: `default`) }
-            )
-            HStack {
-                ColorPicker(selection: binding) {
+        ZStack {
+            switch parameter.value {
+            case .continuous(let value, let range, let `default`):
+                // Unfortunately we have to reconstitute the bindings here inline...
+                let binding: Binding<CGFloat> = .init(
+                    get: { value },
+                    set: { parameter.value = .continuous(value: $0, range: range, default: `default`) }
+                )
+                HStack(spacing: 0) {
+                    let w: CGFloat = 42
                     HStack {
                         Text(parameter.name)
                         Spacer()
                     }
+                    .frame(width: 1.5 * w)
+
+                    Slider(value: binding, in: range)
+                    
+                    HStack {
+                        Spacer()
+                        let x = parameter.value.get() as? CGFloat ?? 0.0
+                        Text(String(format: "%.0f", x))
+                    }
+                    .frame(width: w)
                 }
+            case .string(let value, let `default`):
+                let binding: Binding<String> = .init(
+                    get: { value },
+                    set: {  parameter.value = .string(value: $0, default: `default`) }
+                )
+                HStack {
+                    Text(parameter.name)
+                    TextField(parameter.name, text: binding)
+                }
+            case .color(let value, let `default`):
+                let binding: Binding<Color> = .init(
+                    get: { Color(nsColor: value) },
+                    set: { parameter.value = .color(value: NSColor($0), default: `default`) }
+                )
+                HStack {
+                    ColorPicker(selection: binding) {
+                        HStack {
+                            Text(parameter.name)
+                            Spacer()
+                        }
+                    }
+                }
+            }
+        }
+        .contentShape(.rect)
+        .contextMenu {
+            Button {
+                parameter.restoreDefault()
+            } label: {
+                Text("Reset to Default")
             }
         }
     }

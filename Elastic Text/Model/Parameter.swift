@@ -47,6 +47,17 @@ class Parameter: ObservableObject, Identifiable {
         self.name = name
         self.value = .color(value: value, default: `default`)
     }
+    
+    func restoreDefault() {
+        switch value {
+        case .continuous(_, let range, let `default`):
+            self.value = .continuous(value: `default`, range: range, default: `default`)
+        case .string(_, let `default`):
+            self.value = .string(value: `default`, default: `default`)
+        case .color(_, let `default`):
+            self.value = .color(value: `default`, default: `default`)
+        }
+    }
 }
 
 @dynamicMemberLookup
