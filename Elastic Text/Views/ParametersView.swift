@@ -51,12 +51,12 @@ struct ParameterControl: View {
 
                     Slider(value: binding, in: range)
                     
-                    HStack {
-                        Spacer()
-                        let x = parameter.value.get() as? CGFloat ?? 0.0
-                        Text(String(format: "%.0f", x))
-                    }
-                    .frame(width: w)
+//                    HStack {
+//                        Spacer()
+//                        let x = parameter.value.get() as? CGFloat ?? 0.0
+//                        Text(String(format: "%.0f", x))
+//                    }
+//                    .frame(width: w)
                 }
             case .string(let value, let `default`):
                 let binding: Binding<String> = .init(
