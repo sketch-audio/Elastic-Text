@@ -15,9 +15,9 @@ class CenterText: Editor {
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
             .init(name: "Text", value: "Hello, world.", default: "Hello, world."),
-            .init(name: "Size", value: 800, range: 0...2000, default: 800),
-            .init(name: "x Offset", value: 0, range: -2000...2000, default: 0),
-            .init(name: "y Offset", value: 0, range: -2000...2000, default: 0),
+            .init(name: "Size", value: 800, range: 0...4000, default: 800),
+            .init(name: "x Offset", value: 0, range: -4000...4000, default: 0),
+            .init(name: "y Offset", value: 0, range: -4000...4000, default: 0),
             .init(name: "Rotation", value: 0, range: -360...360, default: 0),
             .init(name: "Shear X", value: 0, range: -2...2, default: 0),
             .init(name: "Mode", value: 0, range: 0...1, default: 0)
