@@ -1,0 +1,66 @@
+//
+//  Typesetter.swift
+//  Elastic Text
+//
+//  Created by Ryan Robinson on 1/23/25.
+//
+
+import Cocoa
+
+class Typesetter {
+    
+    enum TextMode {
+        case left, center
+    }
+    
+    private(set) var lines: [Line] = []
+    private(set) var size: CGSize = .zero
+    
+    init(text: String, fontProvider: (Int, Int) -> CTFont) {
+        // Why not just "\n" ???
+        let components = text.components(separatedBy: "\\n")
+        
+        var sizeX: CGFloat = 0
+        var sizeY: CGFloat = 0
+        
+        for component in components {
+            let line = Line(text: component, fontProvider: fontProvider)
+            
+            lines.append(line)
+            
+            sizeX = max(line.size.width, sizeX)
+            sizeY += line.size.height
+        }
+        
+        size = .init(width: sizeX, height: sizeY)
+    }
+    
+    func draw(in context: CGContext, textMode: TextMode = .center) {
+        context.saveGState()
+        defer { context.restoreGState() }
+        
+        // Text is flipped
+        context.scaleBy(x: 1.0, y: -1.0)
+        
+        let isCenter = textMode == .center
+        let xStart: CGFloat = isCenter ? -size.width / 2 : 0
+        let yStart: CGFloat = isCenter ? size.height / 2 : 0
+        context.translateBy(x: xStart, y: yStart)
+        
+        for line in lines {
+            // In text space, subtracting from y moves down!
+            context.translateBy(x: 0, y: -line.size.height)
+            
+            let xOffset: CGFloat = isCenter ? (size.width - line.size.width) / 2 : 0
+            context.translateBy(x: xOffset, y: line.typographicBounds.descent)
+            line.draw(in: context)
+            context.translateBy(x: -xOffset, y: -line.typographicBounds.descent)
+        }
+    }
+    
+    func drawRot(in context: CGContext, x: CGFloat, y: CGFloat, z: CGFloat) {
+//        for glyph in glyphs {
+//            glyph.drawRot(in: context, x: x, y: y, z: z)
+//        }
+    }
+}

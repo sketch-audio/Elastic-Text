@@ -48,7 +48,7 @@ class Circle: Editor {
         let rot = params.main?.rotation?.value.get() as? CGFloat ?? 100
         let pos: CGPoint = .init(x: xOff, y: yOff)
         let tx: CGAffineTransform = .init(rotationAngle: (rot * t / 360) * 2 * .pi)
-        let setter: TextSetter = .init(text: text, fontProvider: { _, _ in ctFont })
+        let setter: Typesetter = .init(text: text, fontProvider: { _, _ in ctFont })
         
         context.setFillColor(textColor.cgColor)
         for angle in [CGFloat.zero, .pi / 2, .pi, .pi * 3 / 2] {

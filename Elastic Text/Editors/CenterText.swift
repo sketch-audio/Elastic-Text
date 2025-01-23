@@ -52,7 +52,7 @@ class CenterText: Editor {
 //            .translatedBy(x: tX, y: tY + shear * tX) // Realign transformed y value.
             .rotated(by: CGFloat.pi * -rotation / 180)
         
-        let setter: TextSetter = .init(text: text, fontProvider: { _, _ in ctFont })
+        let setter: Typesetter = .init(text: text, fontProvider: { _, _ in ctFont })
         context.run(with: transform) {
             $0.setFillColor(NSColor.blue.withAlphaComponent(0.1).cgColor)
             $0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: modeCorner ? .corner : .center)
