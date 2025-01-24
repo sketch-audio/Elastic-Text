@@ -6,15 +6,13 @@
 //
 
 import SwiftUI
+import Observation
 
 struct CanvasView<E: Editor>: View {
     
     let editor: E
     
-    @State private var timer: Timer?
-    @State private var t: CGFloat = 0
-    @State private var playing: Bool = true
-    
+    @State private var driver: AnimationDriver = .init()
     @State private var canvasSize: CanvasSize = .reel
     @State private var previewWidth: CGFloat = 0
     
@@ -31,7 +29,7 @@ struct CanvasView<E: Editor>: View {
                     context.withCGContext { cgContext in
                         let scale = resolvePreviewScale()
                         cgContext.scaleBy(x: scale, y: scale)
-                        editor.render(context: cgContext, size: canvasSize.size, t: t /* leaks if we use t here... */)
+                        editor.render(context: cgContext, size: canvasSize.size, t: driver.t)
                     }
                 }
                 .aspectRatio(canvasSize.aspectRatio, contentMode: .fit)
@@ -40,13 +38,13 @@ struct CanvasView<E: Editor>: View {
                 // MARK: - Transport
                 HStack {
                     Button {
-                        playing.toggle()
+                        driver.togglePlaying()
                     } label: {
-                        (playing ? Label("Stop", systemImage: "stop") : Label("Play", systemImage: "play"))
+                        (driver.playing ? Label("Stop", systemImage: "stop") : Label("Play", systemImage: "play"))
                     }
                     
                     Button {
-                        t = 0
+                        driver.reset()
                     } label: {
                         Label("Reset", systemImage: "arrow.counterclockwise")
                     }
@@ -110,16 +108,10 @@ struct CanvasView<E: Editor>: View {
             }
         }
         .onAppear {
-            timer = .init(timeInterval: 0.01, repeats: true, block: { _ in
-                if playing {
-                    t += 0.01
-                }
-            })
-            RunLoop.main.add(timer!, forMode: .common) // So we can keep animating during control interaction.
+            driver.setup()
         }
         .onDisappear {
-            timer?.invalidate()
-            timer = nil
+            driver.tearDown()
         }
         .onChange(of: fileType) {
             // Make sure we have a compatible codec, if switching away from .mov, for example.
@@ -154,6 +146,51 @@ struct CanvasView<E: Editor>: View {
         }
     }
 }
+
+// MARK: - AnimationDriver
+
+@Observable
+fileprivate class AnimationDriver {
+    
+    private(set) var playing: Bool = true
+    private(set) var t: CGFloat = 0
+    
+    private var timer: Timer? = nil
+    private let dt: CGFloat = 0.01
+
+    func togglePlaying() {
+        playing.toggle()
+    }
+    
+    func reset() {
+        t = 0
+    }
+    
+    func increment() {
+        if playing {
+            t += dt
+        }
+    }
+    
+    func setup() {
+        //
+        if timer != nil {
+            tearDown()
+        }
+        
+        timer = .init(timeInterval: dt, repeats: true, block: { [weak self] _ in
+            guard let self else { return }
+            increment()
+        })
+        RunLoop.main.add(timer!, forMode: .common) // So we can keep animating during control interaction.
+    }
+    
+    func tearDown() {
+        timer?.invalidate()
+        timer = nil
+    }
+}
+
 
 #Preview {
     CanvasView(editor: Hello())
