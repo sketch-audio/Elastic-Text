@@ -7,6 +7,18 @@
 
 import Cocoa
 
+struct ArrayPosition {
+    let index: Int
+    let count: Int
+}
+
+struct GlyphPosition {
+    let char: ArrayPosition
+    let line: ArrayPosition
+}
+
+typealias FontResolver = (_ position: GlyphPosition, _ t: CGFloat) -> CTFont
+
 class Typesetter {
     
     enum TextMode {
@@ -16,15 +28,17 @@ class Typesetter {
     private(set) var lines: [Line] = []
     private(set) var size: CGSize = .zero
     
-    init(text: String, fontProvider: (Int, Int) -> CTFont) {
-        // Why not just "\n" ???
-        let components = text.components(separatedBy: "\\n")
+    init(text: String, t: CGFloat, multiline: Bool = true, with fontResolver: FontResolver) {
+        // Separate lines.
+        let components = multiline ? text.components(separatedBy: "\\n") : [text]
         
         var sizeX: CGFloat = 0
         var sizeY: CGFloat = 0
         
-        for component in components {
-            let line = Line(text: component, fontProvider: fontProvider)
+        for (index, component) in components.enumerated() {
+            // Create a line.
+            let pos: ArrayPosition = .init(index: index, count: components.count)
+            let line: Line = .init(position: pos, text: component, t: t, with: fontResolver)
             
             lines.append(line)
             

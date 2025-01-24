@@ -20,7 +20,7 @@ class Line {
     private(set) var size: CGSize
     private(set) var typographicBounds: TypographicBounds
     
-    init(text: String, fontProvider: (Int, Int) -> CTFont) {
+    init(position: ArrayPosition, text: String, t: CGFloat, with fontResolver: FontResolver) {
         // To be filled
         self.glyphs = []
         
@@ -32,7 +32,9 @@ class Line {
         // Add attributes
         for (index, _) in text.enumerated() {
             let range: NSRange = .init(location: index, length: 1)
-            let font = fontProvider(0, 0)
+            
+            let pos: ArrayPosition = .init(index: index, count: text.count)
+            let font = fontResolver(.init(char: pos, line: position), t)
             
             let attributes: [NSAttributedString.Key: Any] = [
                 .font: font

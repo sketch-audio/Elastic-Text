@@ -31,7 +31,7 @@ struct CanvasView<E: Editor>: View {
                     context.withCGContext { cgContext in
                         let scale = resolvePreviewScale()
                         cgContext.scaleBy(x: scale, y: scale)
-                        editor.render(context: cgContext, size: canvasSize.size, t: t)
+                        editor.render(context: cgContext, size: canvasSize.size, t: t /* leaks if we use t here... */)
                     }
                 }
                 .aspectRatio(canvasSize.aspectRatio, contentMode: .fit)

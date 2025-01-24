@@ -48,7 +48,7 @@ class Circle: Editor {
         let rot = params.main?.rotation?.value.get() as? CGFloat ?? 100
         let pos: CGPoint = .init(x: xOff, y: yOff)
         let tx: CGAffineTransform = .init(rotationAngle: (rot * t / 360) * 2 * .pi)
-        let setter: Typesetter = .init(text: text, fontProvider: { _, _ in ctFont })
+        let setter: Typesetter = .init(text: text, t: t, with: resolveFont)
         
         context.setFillColor(textColor.cgColor)
         for angle in [CGFloat.zero, .pi / 2, .pi, .pi * 3 / 2] {
@@ -59,5 +59,10 @@ class Circle: Editor {
         
         // Restore the graphics state
         context.restoreGState()
+    }
+    
+    func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
+        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        return CTFontCreateWithName("SF Pro" as CFString, fontSize, nil)
     }
 }

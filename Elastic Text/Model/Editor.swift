@@ -7,10 +7,11 @@
 
 import Cocoa
 
-protocol Editor {
+protocol Editor: AnyObject {
     var name: String { get }
     var params: AllParameters { get }
     func render(context: CGContext, size: CGSize, t: CGFloat)
+    func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont
 }
 
 // MARK: - Editor Types
@@ -43,15 +44,21 @@ class AnyEditor: Editor {
     var name: String
     var params: AllParameters
     var _render: (CGContext, CGSize, CGFloat) -> Void
+    var _resolveFont: (GlyphPosition, CGFloat) -> CTFont
     
     init<E: Editor>(_ editor: E) {
         name = editor.name
         params = editor.params
         _render = editor.render
+        _resolveFont = editor.resolveFont
     }
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         _render(context, size, t)
+    }
+    
+    func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
+        _resolveFont(position, t)
     }
 }
 

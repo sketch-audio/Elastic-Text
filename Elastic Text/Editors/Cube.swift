@@ -106,6 +106,11 @@ class Cube: Editor {
         
         return CGPoint(x: projectedX + offsetX, y: projectedY + offsetY)
     }
+    
+    func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
+        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        return CTFontCreateWithName("SF Pro" as CFString, fontSize, nil)
+    }
 }
 
 // A helper struct for 3D points

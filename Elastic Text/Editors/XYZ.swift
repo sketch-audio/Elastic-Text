@@ -49,7 +49,7 @@ class XYZ: Editor {
         let xOff = params.main?.xOffset?.value.get() as? CGFloat ?? 0
         let yOff = params.main?.yOffset?.value.get() as? CGFloat ?? 0
         let pos: CGPoint = .init(x: xOff, y: yOff)
-        let setter: Typesetter = .init(text: text, fontProvider: { _, _ in ctFont })
+        let setter: Typesetter = .init(text: text, t: t, with: resolveFont)
         
         let x = params.main?.x?.value.get() as? CGFloat ?? 0
         let y = params.main?.y?.value.get() as? CGFloat ?? 0
@@ -59,5 +59,10 @@ class XYZ: Editor {
         
         // Restore the graphics state
         context.restoreGState()
+    }
+    
+    func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
+        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        return CTFontCreateWithName("SF Pro" as CFString, fontSize, nil)
     }
 }
