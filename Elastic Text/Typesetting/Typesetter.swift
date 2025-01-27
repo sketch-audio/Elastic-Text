@@ -28,7 +28,7 @@ class Typesetter {
     private(set) var lines: [Line] = []
     private(set) var size: CGSize = .zero
     
-    init(text: String, t: CGFloat, multiline: Bool = true, with fontResolver: FontResolver) {
+    init(text: String, t: CGFloat, multiline: Bool = true, with fontResolver: FontResolver, leading: CGFloat = 0) {
         // Separate lines.
         let components = multiline ? text.components(separatedBy: "\\n") : [text]
         
@@ -44,12 +44,28 @@ class Typesetter {
             
             sizeX = max(line.size.width, sizeX)
             sizeY += line.size.height
+            sizeY += index == 0 ? 0 : leading * line.size.height
         }
         
+        
         size = .init(width: sizeX, height: sizeY)
+        
+        // Rebake
+        for (index, line) in lines.enumerated() {
+            let isCenter = true
+            let xOffset: CGFloat = isCenter ? (size.width - line.size.width) / 2 : 0
+            
+            let transform: CGAffineTransform =
+                .identity
+                .translatedBy(x: 0, y: -1 * CGFloat(index + 1) * line.size.height)
+                .translatedBy(x: 0, y: -1 * CGFloat(index) * leading * line.size.height)
+                .translatedBy(x: xOffset, y: line.typographicBounds.descent)
+            
+            line.rebake(with: transform)
+        }
     }
     
-    func draw(in context: CGContext, textMode: TextMode = .center) {
+    func draw(in context: CGContext, textMode: TextMode = .center, with map: (CGPoint) -> CGPoint = { $0 }) {
         context.saveGState()
         defer { context.restoreGState() }
         
@@ -63,12 +79,12 @@ class Typesetter {
         
         for line in lines {
             // In text space, subtracting from y moves down!
-            context.translateBy(x: 0, y: -line.size.height)
+            //context.translateBy(x: 0, y: -line.size.height)
             
-            let xOffset: CGFloat = isCenter ? (size.width - line.size.width) / 2 : 0
-            context.translateBy(x: xOffset, y: line.typographicBounds.descent)
-            line.draw(in: context)
-            context.translateBy(x: -xOffset, y: -line.typographicBounds.descent)
+            //let xOffset: CGFloat = isCenter ? (size.width - line.size.width) / 2 : 0
+            //context.translateBy(x: xOffset, y: line.typographicBounds.descent)
+            line.draw(in: context, with: map)
+            //context.translateBy(x: -xOffset, y: -line.typographicBounds.descent)
         }
     }
     

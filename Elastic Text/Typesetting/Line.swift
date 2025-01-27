@@ -84,9 +84,15 @@ class Line {
         typographicBounds = .init(ascent: ascent, descent: descent, leading: leading)
     }
     
-    func draw(in context: CGContext) {
+    func draw(in context: CGContext, with map: (CGPoint) -> CGPoint = { $0 }) {
         for glyph in glyphs {
-            glyph.draw(in: context)
+            glyph.draw(in: context, with: map)
+        }
+    }
+    
+    func rebake(with transform: CGAffineTransform) {
+        for glyph in glyphs {
+            glyph.rebake(with: transform)
         }
     }
 }

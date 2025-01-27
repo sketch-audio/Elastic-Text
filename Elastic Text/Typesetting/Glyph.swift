@@ -13,6 +13,7 @@ class Glyph {
     private(set) var ctFont: CTFont
     private(set) var cgGlyph: CGGlyph
     private(set) var position: CGPoint
+    private(set) var path: CGPath? // "baked"
     
     var advances: CGSize {
         var advances: CGSize = .zero
@@ -42,16 +43,30 @@ class Glyph {
         ctFont = font
         cgGlyph = glyph
         self.position = position
+        
+        var transform: CGAffineTransform = .init(translationX: position.x, y: position.y)
+        path = CTFontCreatePathForGlyph(ctFont, cgGlyph, &transform)
     }
     
-    func draw(in context: CGContext) {
-        if let path = CTFontCreatePathForGlyph(ctFont, cgGlyph, nil) {
-            context.translateBy(x: position.x, y: position.y)
-            context.addPath(path)
-            context.setFillColor(.black)
+    func rebake(with transform: CGAffineTransform) {
+        var tx = transform.translatedBy(x: position.x, y: position.y)
+        path = CTFontCreatePathForGlyph(ctFont, cgGlyph, &tx)
+    }
+    
+    func draw(in context: CGContext, with map: (CGPoint) -> CGPoint = { $0 }) {
+        if let path {
+            let mapped = transformPath(path: subdivide(path: path), transform: map)
+            context.addPath(mapped)
+            //context.setFillColor(.black)
             context.drawPath(using: .fill)
-            context.translateBy(x: -position.x, y: -position.y)
         }
+//        if let path = CTFontCreatePathForGlyph(ctFont, cgGlyph, nil) {
+//            context.translateBy(x: position.x, y: position.y)
+//            context.addPath(path)
+//            context.setFillColor(.black)
+//            context.drawPath(using: .fill)
+//            context.translateBy(x: -position.x, y: -position.y)
+//        }
     }
     
     func drawRot(in context: CGContext, x: CGFloat, y: CGFloat, z: CGFloat) {

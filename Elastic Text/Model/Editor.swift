@@ -16,7 +16,7 @@ protocol Editor: AnyObject {
 
 // MARK: - Editor Types
 enum EditorType: Int, CaseIterable, Identifiable {
-    case hello = 0, centerText, cube, circle, xyz
+    case hello = 0, centerText, cube, circle, xyz, squishy
     
     var name: String {
         switch self {
@@ -30,6 +30,8 @@ enum EditorType: Int, CaseIterable, Identifiable {
             "Circle"
         case .xyz:
             "XYZ"
+        case .squishy:
+            "Squishy"
         }
     }
     
