@@ -65,7 +65,7 @@ class Typesetter {
         }
     }
     
-    func draw(in context: CGContext, textMode: TextMode = .center, with map: (CGPoint) -> CGPoint = { $0 }) {
+    func draw(in context: CGContext, textMode: TextMode = .center, with map: ((CGPoint) -> CGPoint)? = nil) {
         context.saveGState()
         defer { context.restoreGState() }
         

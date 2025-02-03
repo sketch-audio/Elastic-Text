@@ -52,6 +52,9 @@ struct ContentView: View {
         case .circle: AnyEditor(Circle())
         case .xyz: AnyEditor(XYZ())
         case .squishy: AnyEditor(Squishy())
+        case .replicate: AnyEditor(Replicate())
+        case .funHouse: AnyEditor(FunHouse())
+        case .quilt: AnyEditor(Quilt())
         }
         
         CanvasView(editor: editor)

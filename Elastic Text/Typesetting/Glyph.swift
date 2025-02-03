@@ -53,9 +53,15 @@ class Glyph {
         path = CTFontCreatePathForGlyph(ctFont, cgGlyph, &tx)
     }
     
-    func draw(in context: CGContext, with map: (CGPoint) -> CGPoint = { $0 }) {
+    func draw(in context: CGContext, with map: ((CGPoint) -> CGPoint)? = nil) {
         if let path {
-            let mapped = transformPath(path: subdivide(path: path), transform: map)
+            // ...
+            let mapped = if let map {
+                transformPath(path: subdivide(path: path), transform: map)
+            } else {
+                path
+            }
+            
             context.addPath(mapped)
             //context.setFillColor(.black)
             context.drawPath(using: .fill)
