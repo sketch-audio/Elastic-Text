@@ -127,8 +127,9 @@ struct CanvasView<E: Editor>: View {
     }
     
     private func showSavePanel(completion: @escaping (URL?) -> Void) {
+#if os(macOS)
         let savePanel = NSSavePanel()
-         
+        
         savePanel.title = "Export File"
         savePanel.allowedContentTypes = [fileType.utType]
         savePanel.canCreateDirectories = true
@@ -136,7 +137,7 @@ struct CanvasView<E: Editor>: View {
         savePanel.allowsOtherFileTypes = false
         savePanel.nameFieldLabel = "File Name:"
         savePanel.nameFieldStringValue = "output"
-
+        
         savePanel.begin { response in
             if response == .OK {
                 completion(savePanel.url)
@@ -144,6 +145,7 @@ struct CanvasView<E: Editor>: View {
                 completion(nil)
             }
         }
+#endif
     }
 }
 
