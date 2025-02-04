@@ -5,7 +5,8 @@
 //  Created by Ryan Robinson on 1/27/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
 
 class Replicate: Editor {
     
@@ -22,18 +23,18 @@ class Replicate: Editor {
             .init(name: "Warp Y", value: 0, range: -1...1, default: 0),
             .init(name: "Leading", value: 0, range: -0.5...0.5, default: 0),
             
-            .init(name: "BG Color", value: NSColor.white, default: NSColor.white),
-            .init(name: "Text Color 1", value: NSColor.black, default: NSColor.black),
-            .init(name: "Text Color 2", value: NSColor.black, default: NSColor.black),
-            .init(name: "Text Color 3", value: NSColor.black, default: NSColor.black),
-            .init(name: "Text Color 4", value: NSColor.black, default: NSColor.black),
-            .init(name: "Text Color 5", value: NSColor.black, default: NSColor.black),
+            .init(name: "BG Color", value: .white, default: .white),
+            .init(name: "Text Color 1", value: .black, default: .black),
+            .init(name: "Text Color 2", value: .black, default: .black),
+            .init(name: "Text Color 3", value: .black, default: .black),
+            .init(name: "Text Color 4", value: .black, default: .black),
+            .init(name: "Text Color 5", value: .black, default: .black),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
-        let bgColor = params.main?.bgColor?.value.get() as? NSColor ?? .white
-        context.background(bgColor.cgColor, size: size)
+        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        context.background(bgColor, size: size)
         
         let text = params.main?.text?.value.get() as? String ?? ""
         let center: CGPoint = .init(x: size.width / 2, y: size.height / 2)
@@ -46,11 +47,11 @@ class Replicate: Editor {
         let leading = params.main?.leading?.value.get() as? CGFloat ?? 0
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont, leading: leading)
         
-        let textColor1 = params.main?.textColor1?.value.get() as? NSColor ?? .black
-        let textColor2 = params.main?.textColor2?.value.get() as? NSColor ?? .black
-        let textColor3 = params.main?.textColor3?.value.get() as? NSColor ?? .black
-        let textColor4 = params.main?.textColor4?.value.get() as? NSColor ?? .black
-        let textColor5 = params.main?.textColor5?.value.get() as? NSColor ?? .black
+        let textColor1 = params.main?.textColor1?.value.get() as! CGColor
+        let textColor2 = params.main?.textColor2?.value.get() as! CGColor
+        let textColor3 = params.main?.textColor3?.value.get() as! CGColor
+        let textColor4 = params.main?.textColor4?.value.get() as! CGColor
+        let textColor5 = params.main?.textColor5?.value.get() as! CGColor
 
         let colors = [textColor1, textColor2, textColor3, textColor4, textColor5]
         
@@ -65,13 +66,13 @@ class Replicate: Editor {
                     .translatedBy(x: tx, y: ty)
                 
                 context.run(with: transform) {
-                    //$0.setFillColor(NSColor.blue.withAlphaComponent(0.1).cgColor)
+                    //$0.setFillColor(.blue.withAlphaComponent(0.1).cgColor)
                     //$0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: .center)
                     let r = choose(t: rate * t, p: 2 * .pi * (tx / size.width - ty / size.height))
                     let color = colors[Int((4 * r).rounded())]
                     
-                    //let textColor = params.main?.textColor?.value.get() as? NSColor ?? .black
-                    context.setFillColor(color.cgColor)
+                    //let textColor = params.main?.textColor?.value.get() as?  ?? .black
+                    context.setFillColor(color)
                     setter.draw(in: $0, textMode: .left, with: nil)
                 }
                 

@@ -5,7 +5,9 @@
 //  Created by Ryan Robinson on 1/23/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
+import Foundation
 
 struct TypographicBounds {
     let ascent: CGFloat

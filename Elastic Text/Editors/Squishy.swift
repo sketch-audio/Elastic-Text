@@ -5,7 +5,8 @@
 //  Created by Ryan Robinson on 1/24/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
 
 class Squishy: Editor {
     
@@ -22,15 +23,15 @@ class Squishy: Editor {
             .init(name: "Warp X", value: 0, range: -1...1, default: 0),
             .init(name: "Warp Y", value: 0, range: -1...1, default: 0),
             .init(name: "Leading", value: 0, range: -0.5...0.5, default: 0),
-            .init(name: "Text Color", value: NSColor.black, default: NSColor.black),
-            .init(name: "BG Color", value: NSColor.white, default: NSColor.white),
+            .init(name: "Text Color", value: .black, default: .black),
+            .init(name: "BG Color", value: .white, default: .white),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         
-        let bgColor = params.main?.bgColor?.value.get() as? NSColor ?? .white
-        context.background(bgColor.cgColor, size: size)
+        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        context.background(bgColor, size: size)
         
         // Generate uniformly spaced points
         let spacingX: CGFloat = 100
@@ -67,7 +68,8 @@ class Squishy: Editor {
         }
         let transformed = points.map { map($0) }
         
-        context.setStrokeColor(NSColor.red.cgColor)
+        let red: CGColor = .init(red: 1, green: 0, blue: 0, alpha: 1)
+        context.setStrokeColor(red)
         //drawGrid(context: context, points: transformed, rows: Int(nX), columns: Int(nY))
         
         let text = params.main?.text?.value.get() as? String ?? ""
@@ -82,8 +84,9 @@ class Squishy: Editor {
         let leading = params.main?.leading?.value.get() as? CGFloat ?? 0
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont, leading: leading)
         context.run(with: transform) {
-            //$0.setFillColor(NSColor.blue.withAlphaComponent(0.1).cgColor)
-            //$0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: .center)
+//            let blue: CGColor = .init(red: 0, green: 0, blue: 1, alpha: 0.1)
+//            $0.setFillColor(blue)
+//            $0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: .center)
             
             let map2: (CGPoint) -> CGPoint = { point in
                 let w = setter.size.width
@@ -97,8 +100,8 @@ class Squishy: Editor {
                 return CGPoint(x: x, y: y)
             }
             
-            let textColor = params.main?.textColor?.value.get() as? NSColor ?? .black
-            context.setFillColor(textColor.cgColor)
+            let textColor = params.main?.textColor?.value.get() as! CGColor
+            context.setFillColor(textColor)
             setter.draw(in: $0, textMode: .center, with: map2)
         }
     }
@@ -113,7 +116,7 @@ class Squishy: Editor {
         guard rows > 1, columns > 1 else { return }
 
         // Set line color and width
-        //context.setStrokeColor(NSColor.black.cgColor)
+        //context.setStrokeColor(.black)
         context.setLineWidth(1.0)
         
         // Draw horizontal lines

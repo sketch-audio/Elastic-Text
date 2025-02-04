@@ -5,7 +5,8 @@
 //  Created by Ryan Robinson on 1/27/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
 
 class FunHouse: Editor {
     
@@ -28,8 +29,8 @@ class FunHouse: Editor {
             .init(name: "Warp X", value: 0, range: -1...1, default: 0),
             .init(name: "Warp Y", value: 0, range: -1...1, default: 0),
             .init(name: "Leading", value: 0, range: -0.5...0.5, default: 0),
-            .init(name: "Text Color", value: NSColor.black, default: NSColor.black),
-            .init(name: "BG Color", value: NSColor.white, default: NSColor.white),
+            .init(name: "Text Color", value: .black, default: .black),
+            .init(name: "BG Color", value: .white, default: .white),
             
             .init(name: "X Pos", value: 0, range: 0...1, default: 0), // 10
             .init(name: "Y Pos", value: 0, range: 0...1, default: 0),

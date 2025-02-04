@@ -5,7 +5,8 @@
 //  Created by Ryan Robinson on 1/11/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
 
 class Circle: Editor {
     
@@ -18,17 +19,17 @@ class Circle: Editor {
             .init(name: "Rotation", value: 12.5, range: -50...50, default: 12.5),
             .init(name: "x Offset", value: 0, range: -2000...2000, default: 0),
             .init(name: "y Offset", value: 0, range: -2000...2000, default: 0),
-            .init(name: "Text Color", value: NSColor.black, default: NSColor.black),
-            .init(name: "BG Color", value: NSColor.white, default: NSColor.white),
+            .init(name: "Text Color", value: .black, default: .black),
+            .init(name: "BG Color", value: .white, default: .white),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         //
-        let bgColor = params.main?.bgColor?.value.get() as? NSColor ?? .white
-        let textColor = params.main?.textColor?.value.get() as? NSColor ?? .black
+        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        let textColor = params.main?.textColor?.value.get() as! CGColor
         
-        context.background(bgColor.cgColor, size: size)
+        context.background(bgColor, size: size)
         
         
         let text = params.main?.text?.value.get() as? String ?? ""
@@ -50,7 +51,7 @@ class Circle: Editor {
         let tx: CGAffineTransform = .init(rotationAngle: (rot * t / 360) * 2 * .pi)
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont)
         
-        context.setFillColor(textColor.cgColor)
+        context.setFillColor(textColor)
         for angle in [CGFloat.zero, .pi / 2, .pi, .pi * 3 / 2] {
             context.textMatrix = tx.rotated(by: angle)
             context.textPosition = pos

@@ -5,8 +5,8 @@
 //  Created by Ryan Robinson on 1/16/25.
 //
 
-import AppKit
 import CoreGraphics
+import CoreText
 
 class CenterText: Editor {
     
@@ -20,7 +20,6 @@ class CenterText: Editor {
             .init(name: "y Offset", value: 0, range: -4000...4000, default: 0),
             .init(name: "Rotation", value: 0, range: -360...360, default: 0),
             .init(name: "Shear X", value: 0, range: -2...2, default: 0),
-            .init(name: "Mode", value: 0, range: 0...1, default: 0)
         ])
     ])
     
@@ -35,7 +34,6 @@ class CenterText: Editor {
         let yOff = params.main?.yOffset?.value.get() as? CGFloat ?? 0
         let rotation = params.main?.rotation?.value.get() as? CGFloat ?? 0
         let shear = params.main?.shearX?.value.get() as? CGFloat ?? 0
-        let modeCorner = (params.main?.mode?.value.get() as? CGFloat ?? 0) > 0.5
 
         let tX = center.x + xOff
         let tY = center.y + yOff
@@ -50,15 +48,17 @@ class CenterText: Editor {
         
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont)
         context.run(with: transform) {
-            //$0.setFillColor(NSColor.blue.withAlphaComponent(0.1).cgColor)
-            //$0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: modeCorner ? .corner : .center)
-            setter.draw(in: $0, textMode: modeCorner ? .left : .center)
+            let blue: CGColor = .init(red: 0, green: 0, blue: 1, alpha: 0.1)
+            $0.setFillColor(blue)
+            $0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: .center)
+            
+            $0.setFillColor(.black)
+            setter.draw(in: $0, textMode: .center)
         }
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
         let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
-        let sizeActual = 500 * (sin(0.25 * t * CGFloat(position.char.index + 1)) + 1) / 2 + fontSize
-        return CTFontCreateWithName("SF Pro" as CFString, sizeActual, nil)
+        return CTFontCreateWithName("SF Pro" as CFString, fontSize, nil)
     }
 }

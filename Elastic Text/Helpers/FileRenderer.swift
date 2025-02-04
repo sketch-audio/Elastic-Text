@@ -6,7 +6,6 @@
 //
 
 import AVFoundation
-import Cocoa
 
 struct FileRenderer {
     //

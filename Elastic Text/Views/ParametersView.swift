@@ -31,6 +31,7 @@ struct ParametersView<E: Editor>: View {
 struct ParameterControl: View {
     //
     @ObservedObject var parameter: Parameter
+    @Environment(\.self) var environment
     
     var body: some View {
         ZStack {
@@ -69,8 +70,11 @@ struct ParameterControl: View {
                 }
             case .color(let value, let `default`):
                 let binding: Binding<Color> = .init(
-                    get: { Color(nsColor: value) },
-                    set: { parameter.value = .color(value: NSColor($0), default: `default`) }
+                    get: { Color(cgColor: value) },
+                    set: { color in
+                        let resolved = color.resolve(in: environment)
+                        parameter.value = .color(value: resolved.cgColor, default: `default`)
+                    }
                 )
                 HStack {
                     ColorPicker(selection: binding) {

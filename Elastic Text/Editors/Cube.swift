@@ -5,7 +5,8 @@
 //  Created by Ryan Robinson on 1/10/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
 
 class Cube: Editor {
     
@@ -57,7 +58,7 @@ class Cube: Editor {
         ]
         
         // Draw the edges
-        context.setStrokeColor(NSColor.black.cgColor)
+        context.setStrokeColor(.black)
         context.setLineWidth(2.0)
         
         for edge in edges {

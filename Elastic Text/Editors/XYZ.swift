@@ -5,7 +5,6 @@
 //  Created by Ryan Robinson on 1/14/25.
 //
 
-import AppKit
 import CoreGraphics
 import CoreText
 
@@ -22,17 +21,17 @@ class XYZ: Editor {
             .init(name: "X", value: 0, range: -3.14159...3.14159, default: 0),
             .init(name: "Y", value: 0, range: -3.14159...3.14159, default: 0),
             .init(name: "Z", value: 0, range: -3.14159...3.14159, default: 0),
-            .init(name: "Text Color", value: NSColor.black, default: NSColor.black),
-            .init(name: "BG Color", value: NSColor.white, default: NSColor.white),
+            .init(name: "Text Color", value: .black, default: .black),
+            .init(name: "BG Color", value: .white, default: .white),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         
-        let bgColor = params.main?.bgColor?.value.get() as? NSColor ?? .white
-        //let textColor = params.main?.textColor?.value.get() as? NSColor ?? .black
+        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        //let textColor = params.main?.textColor?.value.get() as! CGColor
 
-        context.background(bgColor.cgColor, size: size)
+        context.background(bgColor, size: size)
         
         let text = params.main?.text?.value.get() as? String ?? ""
         let sz = params.main?.size?.value.get() as? CGFloat ?? 100

@@ -5,7 +5,7 @@
 //  Created by Ryan Robinson on 1/9/25.
 //
 
-import Cocoa
+import AVFoundation
 
 extension CVPixelBuffer {
     ///

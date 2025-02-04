@@ -5,7 +5,8 @@
 //  Created by Ryan Robinson on 2/3/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
 
 class Quilt: Editor {
     
@@ -28,15 +29,15 @@ class Quilt: Editor {
             .init(name: "Warp X", value: 0, range: -1...1, default: 0),
             .init(name: "Warp Y", value: 0, range: -1...1, default: 0),
             .init(name: "Leading", value: 0, range: -0.5...0.5, default: 0),
-            .init(name: "Text Color", value: NSColor.black, default: NSColor.black),
-            .init(name: "BG Color", value: NSColor.white, default: NSColor.white),
+            .init(name: "Text Color", value: .black, default: .black),
+            .init(name: "BG Color", value: .white, default: .white),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         //
-        let bgColor = params.main?.bgColor?.value.get() as? NSColor ?? .white
-        context.background(bgColor.cgColor, size: size)
+        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        context.background(bgColor, size: size)
         
         //
         let text = params.main?.text?.value.get() as? String ?? ""
@@ -64,8 +65,9 @@ class Quilt: Editor {
         let deltaY = params.main?.warpY?.value.get() as? CGFloat ?? 0//sin(rate * t)*sin(rate * t)*sin(rate * t)//
 
         context.run(with: transform) {
-            //$0.setFillColor(NSColor.blue.withAlphaComponent(0.1).cgColor)
-            //$0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: .center)
+//            let blue: CGColor = .init(red: 0, green: 0, blue: 1, alpha: 0.1)
+//            $0.setFillColor(blue)
+//            $0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: .center)
 
             let map2: (CGPoint) -> CGPoint = { point in
                 let w = setter.size.width
@@ -80,8 +82,8 @@ class Quilt: Editor {
                 return CGPoint(x: x, y: y)
             }
 
-            let textColor = params.main?.textColor?.value.get() as? NSColor ?? .black
-            context.setFillColor(textColor.cgColor)
+            let textColor = params.main?.textColor?.value.get() as! CGColor
+            context.setFillColor(textColor)
             setter.draw(in: $0, textMode: .center, with: map2)
         }
     }

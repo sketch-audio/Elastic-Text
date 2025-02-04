@@ -5,7 +5,8 @@
 //  Created by Ryan Robinson on 1/12/25.
 //
 
-import Cocoa
+import CoreGraphics
+import CoreText
 
 // MARK: - Glyph
 class Glyph {
@@ -75,25 +76,25 @@ class Glyph {
 //        }
     }
     
-    func drawRot(in context: CGContext, x: CGFloat, y: CGFloat, z: CGFloat) {
-        if let path = CTFontCreatePathForGlyph(ctFont, cgGlyph, nil) {
-            let pos = translatePointByRotation(point: position, angleX: x, angleY: y, angleZ: z)
-            let rot = transformCGPath(path, angleX: x, angleY: y, angleZ: z)
-            
-            // Set up the drawing context
-            context.setLineWidth(2)
-            context.setStrokeColor(NSColor.blue.cgColor)
-            context.setFillColor(NSColor.clear.cgColor)
-            
-            // Add the transformed path to the context
-            context.translateBy(x: pos.x, y: pos.y)
-            context.addPath(rot)
-            
-            // Draw the path
-            context.drawPath(using: .stroke)
-            context.translateBy(x: -pos.x, y: -pos.y)
-        }
-    }
+//    func drawRot(in context: CGContext, x: CGFloat, y: CGFloat, z: CGFloat) {
+//        if let path = CTFontCreatePathForGlyph(ctFont, cgGlyph, nil) {
+//            let pos = translatePointByRotation(point: position, angleX: x, angleY: y, angleZ: z)
+//            let rot = transformCGPath(path, angleX: x, angleY: y, angleZ: z)
+//            
+//            // Set up the drawing context
+//            context.setLineWidth(2)
+//            context.setStrokeColor(NSColor.blue.cgColor)
+//            context.setFillColor(NSColor.clear.cgColor)
+//            
+//            // Add the transformed path to the context
+//            context.translateBy(x: pos.x, y: pos.y)
+//            context.addPath(rot)
+//            
+//            // Draw the path
+//            context.drawPath(using: .stroke)
+//            context.translateBy(x: -pos.x, y: -pos.y)
+//        }
+//    }
 }
 
 /// Rotates and projects a CGPath

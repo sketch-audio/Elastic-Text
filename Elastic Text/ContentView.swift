@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ContentView: View {
     
-    @State private var currentEditor: EditorType = .hello
+    @State private var currentEditor: EditorType = .centerText
     @State private var showTrailingInspector: Bool = true
     
     var body: some View {
@@ -46,7 +46,6 @@ struct ContentView: View {
     private func makeCanvas() -> some View {
         // Not a fan of this AnyEditor thing, but oh well.
         let editor = switch currentEditor {
-        case .hello: AnyEditor(Hello())
         case .centerText: AnyEditor(CenterText())
         case .cube: AnyEditor(Cube())
         case .circle: AnyEditor(Circle())

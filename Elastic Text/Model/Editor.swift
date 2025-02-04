@@ -5,7 +5,9 @@
 //  Created by Ryan Robinson on 1/10/25.
 //
 
-import Cocoa
+import AVFoundation
+import CoreGraphics
+import CoreText
 
 protocol Editor: AnyObject {
     var name: String { get }
@@ -16,12 +18,10 @@ protocol Editor: AnyObject {
 
 // MARK: - Editor Types
 enum EditorType: Int, CaseIterable, Identifiable {
-    case hello = 0, centerText, cube, circle, xyz, squishy, replicate, funHouse, quilt
+    case centerText, cube, circle, xyz, squishy, replicate, funHouse, quilt
     
     var name: String {
         switch self {
-        case .hello:
-            "Hello"
         case .centerText:
             "Center Text"
         case .cube:

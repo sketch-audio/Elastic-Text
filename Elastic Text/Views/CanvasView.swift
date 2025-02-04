@@ -193,5 +193,5 @@ fileprivate class AnimationDriver {
 
 
 #Preview {
-    CanvasView(editor: Hello())
+    CanvasView(editor: CenterText())
 }

@@ -10,7 +10,7 @@ import SwiftUI
 enum Value {
     case continuous(value: CGFloat, range: ClosedRange<CGFloat>, `default`: CGFloat)
     case string(value: String, `default`: String)
-    case color(value: NSColor, `default`: NSColor)
+    case color(value: CGColor, `default`: CGColor)
     
     func get() -> Any {
         switch self {
@@ -43,7 +43,7 @@ class Parameter: ObservableObject, Identifiable {
         self.value = .string(value: value, default: `default`)
     }
     
-    init(name: String, value: NSColor, default: NSColor) {
+    init(name: String, value: CGColor, default: CGColor) {
         self.name = name
         self.value = .color(value: value, default: `default`)
     }
