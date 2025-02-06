@@ -1,0 +1,62 @@
+//
+//  CGPoint+Extras.swift
+//  Elastic Text
+//
+//  Created by Ryan Robinson on 2/4/25.
+//
+
+import CoreGraphics
+
+extension CGPoint {
+    
+    /// Initialize with polar coordinates.
+    init(r: CGFloat, theta: CGFloat, relativeTo origin: CGPoint = .zero) {
+        self.init(x: origin.x + r * cos(theta), y: origin.y - r * sin(theta))
+    }
+    
+    /// Get the distance to a point.
+    func distance(to point: CGPoint) -> CGFloat {
+        let dx = self.x - point.x
+        let dy = self.y - point.y
+        return sqrt(dx * dx + dy * dy)
+    }
+    
+    /// Angle to positive x-axis.
+    func angle(to point: CGPoint) -> CGFloat {
+        let dx = point.x - self.x
+        let dy = point.y - self.y
+        return atan2(-dy, dx)
+    }
+    
+    /// Scale a unit point to a point in `size`.
+    func fromUnit(to size: CGSize) -> CGPoint {
+        return .init(x: self.x * size.width, y: self.y * size.height)
+    }
+    
+    /// Scale a point in `size` to a unit point.
+    func toUnit(from size: CGSize) -> CGPoint {
+        return .init(x: self.x / size.width, y: self.y / size.height)
+    }
+    
+    // MARK: - Addition & Subtraction
+    
+    /// Add
+    static func +(lhs: CGPoint, rhs: CGPoint) -> CGPoint {
+        return CGPoint(x: lhs.x + rhs.x, y: lhs.y + rhs.y)
+    }
+    
+    /// Subtract
+    static func -(lhs: CGPoint, rhs: CGPoint) -> CGPoint {
+        return CGPoint(x: lhs.x - rhs.x, y: lhs.y - rhs.y)
+    }
+    
+    /// Add
+    static func +=(lhs: inout CGPoint, rhs: CGPoint) {
+        lhs = lhs + rhs
+    }
+    
+    /// Subtract
+    static func -=(lhs: inout CGPoint, rhs: CGPoint) {
+        lhs = lhs - rhs
+    }
+}

@@ -22,6 +22,9 @@ struct CanvasView<E: Editor>: View {
     @State private var frameRate: FrameRate = ._60
     @State private var duration: Int = 10
     
+    //
+    @State private var showGrid: Bool = false
+    
     var body: some View {
         ZStack {
             VStack {
@@ -34,6 +37,20 @@ struct CanvasView<E: Editor>: View {
                 }
                 .aspectRatio(canvasSize.aspectRatio, contentMode: .fit)
                 .readingAxis(.width, with: $previewWidth)
+                .overlay {
+                    if let parameter = editor.params.main?.bezierGrid,
+                       let bezierGrid = parameter.value.get() as? [[BezierVertex]],
+                       showGrid
+                    {
+                        BezierGridView(vertices: bezierGrid)
+                    }
+                }
+                
+                Button {
+                    showGrid.toggle()
+                } label: {
+                    Label("Show", systemImage: "grid")
+                }
                 
                 // MARK: - Transport
                 HStack {

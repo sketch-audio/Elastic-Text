@@ -5,12 +5,14 @@
 //  Created by Ryan Robinson on 1/10/25.
 //
 
+import Combine
 import SwiftUI
 
 enum Value {
     case continuous(value: CGFloat, range: ClosedRange<CGFloat>, `default`: CGFloat)
     case string(value: String, `default`: String)
     case color(value: CGColor, `default`: CGColor)
+    case any(value: Any, `default`: Any) // yolo
     
     func get() -> Any {
         switch self {
@@ -20,6 +22,8 @@ enum Value {
             return value
         case .color(let value, _):
             return value
+        case .any(let value, _):
+            return value
         }
     }
 }
@@ -28,6 +32,7 @@ class Parameter: ObservableObject, Identifiable {
     //
     let name: String
     @Published var value: Value
+    var cancellables: [AnyCancellable] = []
     
     var key: String {
         name.camelCase()
@@ -48,6 +53,32 @@ class Parameter: ObservableObject, Identifiable {
         self.value = .color(value: value, default: `default`)
     }
     
+    init(name: String, value: Any, default: Any) {
+        self.name = name
+        self.value = .any(value: value, default: `default`)
+        
+        
+        let x: Any = ""
+        
+        switch x {
+        case let _x as String:
+            print(_x)
+        default:
+            print("")
+        }
+        
+        
+        if let bezierGrid = value as? [[BezierVertex]] {
+            // set up cancellables
+            for row in bezierGrid {
+                for vertex in row {
+                    let cancellable = vertex.objectWillChange.sink(receiveValue: { [weak self] _ in self?.objectWillChange.send() })
+                    cancellables.append(cancellable)
+                }
+            }
+        }
+    }
+    
     func restoreDefault() {
         switch value {
         case .continuous(_, let range, let `default`):
@@ -56,6 +87,8 @@ class Parameter: ObservableObject, Identifiable {
             self.value = .string(value: `default`, default: `default`)
         case .color(_, let `default`):
             self.value = .color(value: `default`, default: `default`)
+        case .any(_, let `default`):
+            self.value = .any(value: `default`, default: `default`)
         }
     }
 }

@@ -84,6 +84,8 @@ struct ParameterControl: View {
                         }
                     }
                 }
+            case .any(_, _):
+                EmptyView()
             }
         }
         .contentShape(.rect)
@@ -97,3 +99,72 @@ struct ParameterControl: View {
     }
 }
 
+struct ParameterView: View {
+    
+    @ObservedObject var parameter: AnyParameter
+    @Environment(\.self) var environment
+    
+    var body: some View {
+        ZStack {
+            switch parameter.payload {
+            case var payload as FloatValue:
+                let binding: Binding<CGFloat> = .init(
+                    get: { payload.value },
+                    set: { payload.setValue($0) }
+                )
+                HStack(spacing: 0) {
+                    let w: CGFloat = 42
+                    HStack {
+                        Text(parameter.name)
+                        Spacer()
+                    }
+                    .frame(width: 1.5 * w)
+
+                    Slider(value: binding, in: payload.range)
+                }
+            case var payload as StringValue:
+                let binding: Binding<String> = .init(
+                    get: { payload.value },
+                    set: { payload.setValue($0) }
+                )
+                HStack {
+                    Text(parameter.name)
+                    TextField(parameter.name, text: binding)
+                }
+            case var payload as ColorValue:
+                let binding: Binding<Color> = .init(
+                    get: { Color(cgColor: payload.value) },
+                    set: { color in
+                        let resolved = color.resolve(in: environment)
+                        payload.setValue(resolved.cgColor)
+                    }
+                )
+                HStack {
+                    ColorPicker(selection: binding) {
+                        HStack {
+                            Text(parameter.name)
+                            Spacer()
+                        }
+                    }
+                }
+            default:
+                EmptyView()
+            }
+        }
+        .contentShape(.rect)
+        .contextMenu {
+            Button {
+                parameter.restoreDefault()
+            } label: {
+                Text("Reset to Default")
+            }
+        }
+    }
+}
+
+#Preview {
+    VStack {
+        ParameterView(parameter: AnyParameter(name: "Alpha", FloatValue(value: 0, range: 0...1, defaultValue: 0.5)))
+        ParameterView(parameter: AnyParameter(name: "Text", StringValue(value: "Hello", defaultValue: "Hello")))
+    }
+}
