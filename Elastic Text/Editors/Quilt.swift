@@ -14,33 +14,33 @@ class Quilt: Editor {
     
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
-            .init(name: "Text", value: "HO\\nDU", default: "HO\\nDU"),
-            .init(name: "Size", value: 500, range: 0...2000, default: 500),
-            .init(name: "Rate", value: 2, range: 0.5...10, default: 2),
+            .string(name: "Text", value: "HO\\nDU", defaultValue: "HO\\nDU"),
+            .float(name: "Size", value: 500, range: 0...2000, defaultValue: 500),
+            .float(name: "Rate", value: 2, range: 0.5...10, defaultValue: 2),
             
-            .init(name: "Amount X", value: 0, range: 0...1, default: 0), // 10
-            .init(name: "Amount Y", value: 0, range: 0...1, default: 0),
+            .float(name: "Amount X", value: 0, range: 0...1, defaultValue: 0), // 10
+            .float(name: "Amount Y", value: 0, range: 0...1, defaultValue: 0),
             
-            .init(name: "Frequency X", value: 0, range: 0.1...10, default: 0),
-            .init(name: "Frequency Y", value: 0, range: 0.1...10, default: 0),
-            .init(name: "Phase X", value: 0, range: -3.14159...3.14159, default: 0),
-            .init(name: "Phase Y", value: 0, range: -3.14159...3.14159, default: 0),
+            .float(name: "Frequency X", value: 0, range: 0.1...10, defaultValue: 0),
+            .float(name: "Frequency Y", value: 0, range: 0.1...10, defaultValue: 0),
+            .float(name: "Phase X", value: 0, range: -3.14159...3.14159, defaultValue: 0),
+            .float(name: "Phase Y", value: 0, range: -3.14159...3.14159, defaultValue: 0),
             
-            .init(name: "Warp X", value: 0, range: -1...1, default: 0),
-            .init(name: "Warp Y", value: 0, range: -1...1, default: 0),
-            .init(name: "Leading", value: 0, range: -0.5...0.5, default: 0),
-            .init(name: "Text Color", value: .black, default: .black),
-            .init(name: "BG Color", value: .white, default: .white),
+            .float(name: "Warp X", value: 0, range: -1...1, defaultValue: 0),
+            .float(name: "Warp Y", value: 0, range: -1...1, defaultValue: 0),
+            .float(name: "Leading", value: 0, range: -0.5...0.5, defaultValue: 0),
+            .color(name: "Text Color", value: .black, defaultValue: .black),
+            .color(name: "BG Color", value: .white, defaultValue: .white),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         //
-        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        let bgColor = params.main?.bgColor?.asColor() ?? .white
         context.background(bgColor, size: size)
         
         //
-        let text = params.main?.text?.value.get() as? String ?? ""
+        let text = params.main?.text?.asString() ?? ""
         let center: CGPoint = .init(x: size.width / 2, y: size.height / 2)
         let tX = center.x
         let tY = center.y
@@ -49,20 +49,20 @@ class Quilt: Editor {
             .identity
             .translatedBy(x: tX, y: tY)
 
-        let leading = params.main?.leading?.value.get() as? CGFloat ?? 0
+        let leading = params.main?.leading?.asFloat() ?? 0
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont, leading: leading)
 
-        let aX = params.main?.amountX?.value.get() as? CGFloat ?? 1
-        let aY = params.main?.amountY?.value.get() as? CGFloat ?? 1
+        let aX = params.main?.amountX?.asFloat() ?? 1
+        let aY = params.main?.amountY?.asFloat() ?? 1
 
-        let fX = params.main?.frequencyX?.value.get() as? CGFloat ?? 1
-        let fY = params.main?.frequencyY?.value.get() as? CGFloat ?? 1
+        let fX = params.main?.frequencyX?.asFloat() ?? 1
+        let fY = params.main?.frequencyY?.asFloat() ?? 1
 
-        let pX = params.main?.phaseX?.value.get() as? CGFloat ?? 1
-        let pY = params.main?.phaseY?.value.get() as? CGFloat ?? 1
+        let pX = params.main?.phaseX?.asFloat() ?? 1
+        let pY = params.main?.phaseY?.asFloat() ?? 1
         
-        let deltaX = params.main?.warpX?.value.get() as? CGFloat ?? 0//cos(rate * t)*cos(rate * t)*cos(rate * t)//
-        let deltaY = params.main?.warpY?.value.get() as? CGFloat ?? 0//sin(rate * t)*sin(rate * t)*sin(rate * t)//
+        let deltaX = params.main?.warpX?.asFloat() ?? 0//cos(rate * t)*cos(rate * t)*cos(rate * t)//
+        let deltaY = params.main?.warpY?.asFloat() ?? 0//sin(rate * t)*sin(rate * t)*sin(rate * t)//
 
         context.run(with: transform) {
 //            let blue: CGColor = .init(red: 0, green: 0, blue: 1, alpha: 0.1)
@@ -82,14 +82,14 @@ class Quilt: Editor {
                 return CGPoint(x: x, y: y)
             }
 
-            let textColor = params.main?.textColor?.value.get() as! CGColor
+            let textColor = params.main?.textColor?.asColor() ?? .black
             context.setFillColor(textColor)
             setter.draw(in: $0, textMode: .center, with: map2)
         }
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
-        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        let fontSize = params.main?.size?.asFloat() ?? 0
         return CTFontCreateWithName("SF Pro Black" as CFString, fontSize, nil)
     }
     

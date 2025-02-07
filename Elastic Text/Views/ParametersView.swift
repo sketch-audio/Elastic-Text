@@ -16,7 +16,7 @@ struct ParametersView<E: Editor>: View {
             ForEach(editor.params.groups) { group in
                 VStack {
                     ForEach(group.parameters) { parameter in
-                        ParameterControl(parameter: parameter)
+                        ParameterView(parameter)
                             .padding([.leading, .trailing])
                             .padding([.top, .bottom], 4)
                     }
@@ -26,91 +26,24 @@ struct ParametersView<E: Editor>: View {
     }
 }
 
-// MARK: - ParameterControl
-
-struct ParameterControl: View {
-    //
-    @ObservedObject var parameter: Parameter
-    @Environment(\.self) var environment
-    
-    var body: some View {
-        ZStack {
-            switch parameter.value {
-            case .continuous(let value, let range, let `default`):
-                // Unfortunately we have to reconstitute the bindings here inline...
-                let binding: Binding<CGFloat> = .init(
-                    get: { value },
-                    set: { parameter.value = .continuous(value: $0, range: range, default: `default`) }
-                )
-                HStack(spacing: 0) {
-                    let w: CGFloat = 42
-                    HStack {
-                        Text(parameter.name)
-                        Spacer()
-                    }
-                    .frame(width: 1.5 * w)
-
-                    Slider(value: binding, in: range)
-                    
-//                    HStack {
-//                        Spacer()
-//                        let x = parameter.value.get() as? CGFloat ?? 0.0
-//                        Text(String(format: "%.0f", x))
-//                    }
-//                    .frame(width: w)
-                }
-            case .string(let value, let `default`):
-                let binding: Binding<String> = .init(
-                    get: { value },
-                    set: {  parameter.value = .string(value: $0, default: `default`) }
-                )
-                HStack {
-                    Text(parameter.name)
-                    TextField(parameter.name, text: binding)
-                }
-            case .color(let value, let `default`):
-                let binding: Binding<Color> = .init(
-                    get: { Color(cgColor: value) },
-                    set: { color in
-                        let resolved = color.resolve(in: environment)
-                        parameter.value = .color(value: resolved.cgColor, default: `default`)
-                    }
-                )
-                HStack {
-                    ColorPicker(selection: binding) {
-                        HStack {
-                            Text(parameter.name)
-                            Spacer()
-                        }
-                    }
-                }
-            case .any(_, _):
-                EmptyView()
-            }
-        }
-        .contentShape(.rect)
-        .contextMenu {
-            Button {
-                parameter.restoreDefault()
-            } label: {
-                Text("Reset to Default")
-            }
-        }
-    }
-}
+// MARK: - ParameterView
 
 struct ParameterView: View {
     
     @ObservedObject var parameter: AnyParameter
     @Environment(\.self) var environment
     
+    init(_ parameter: AnyParameter) {
+        self.parameter = parameter
+    }
+    
     var body: some View {
         ZStack {
             switch parameter.payload {
-            case var payload as FloatValue:
+            case let payload as FloatValue:
                 let binding: Binding<CGFloat> = .init(
-                    get: { payload.value },
-                    set: { payload.setValue($0) }
+                    get: { parameter.asFloat() ?? 0 },
+                    set: { parameter.setValue($0) }
                 )
                 HStack(spacing: 0) {
                     let w: CGFloat = 42
@@ -122,21 +55,21 @@ struct ParameterView: View {
 
                     Slider(value: binding, in: payload.range)
                 }
-            case var payload as StringValue:
+            case _ as StringValue:
                 let binding: Binding<String> = .init(
-                    get: { payload.value },
-                    set: { payload.setValue($0) }
+                    get: { parameter.asString() ?? "" },
+                    set: { parameter.setValue($0) }
                 )
                 HStack {
                     Text(parameter.name)
                     TextField(parameter.name, text: binding)
                 }
-            case var payload as ColorValue:
+            case _ as ColorValue:
                 let binding: Binding<Color> = .init(
-                    get: { Color(cgColor: payload.value) },
+                    get: { Color(cgColor: parameter.asColor() ?? .red) },
                     set: { color in
                         let resolved = color.resolve(in: environment)
-                        payload.setValue(resolved.cgColor)
+                        parameter.setValue(resolved.cgColor)
                     }
                 )
                 HStack {
@@ -145,6 +78,17 @@ struct ParameterView: View {
                             Text(parameter.name)
                             Spacer()
                         }
+                    }
+                }
+            case let payload as IndexedValue:
+                let binding: Binding<Int> = .init(
+                    get: { parameter.asIndex() ?? 0 },
+                    set: { parameter.setValue($0) }
+                )
+                Picker(parameter.name, selection: binding) {
+                    ForEach(Array(payload.valueStrings.indices), id: \.self) { index in
+                        Text(payload.valueStrings[index])
+                            .tag(index)
                     }
                 }
             default:
@@ -163,8 +107,11 @@ struct ParameterView: View {
 }
 
 #Preview {
-    VStack {
-        ParameterView(parameter: AnyParameter(name: "Alpha", FloatValue(value: 0, range: 0...1, defaultValue: 0.5)))
-        ParameterView(parameter: AnyParameter(name: "Text", StringValue(value: "Hello", defaultValue: "Hello")))
+    VStack(spacing: 24) {
+        ParameterView(.string(name: "Text", value: "Hello", defaultValue: "Hello"))
+        ParameterView(.color(name: "Color", value: .red, defaultValue: .red))
+        ParameterView(.float(name: "Amount", value: 0, range: 0...1, defaultValue: 0))
+        ParameterView(.indexed(name: "Quality", value: 0, valueStrings: ["Low", "Med.", "High"], defaultValue: 0))
     }
+    .padding()
 }

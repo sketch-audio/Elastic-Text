@@ -12,8 +12,15 @@ import CoreText
 protocol Editor: AnyObject {
     var name: String { get }
     var params: AllParameters { get }
+    var bezierGrid: BezierGrid? { get }
     func render(context: CGContext, size: CGSize, t: CGFloat)
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont
+}
+
+extension Editor {
+    var bezierGrid: BezierGrid? {
+        nil
+    }
 }
 
 // MARK: - Editor Types
@@ -51,12 +58,14 @@ class AnyEditor: Editor {
     //
     var name: String
     var params: AllParameters
+    var bezierGrid: BezierGrid?
     var _render: (CGContext, CGSize, CGFloat) -> Void
     var _resolveFont: (GlyphPosition, CGFloat) -> CTFont
     
     init<E: Editor>(_ editor: E) {
         name = editor.name
         params = editor.params
+        bezierGrid = editor.bezierGrid
         _render = editor.render
         _resolveFont = editor.resolveFont
     }

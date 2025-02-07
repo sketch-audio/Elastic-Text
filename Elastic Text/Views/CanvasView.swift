@@ -38,18 +38,64 @@ struct CanvasView<E: Editor>: View {
                 .aspectRatio(canvasSize.aspectRatio, contentMode: .fit)
                 .readingAxis(.width, with: $previewWidth)
                 .overlay {
-                    if let parameter = editor.params.main?.bezierGrid,
-                       let bezierGrid = parameter.value.get() as? [[BezierVertex]],
-                       showGrid
-                    {
-                        BezierGridView(vertices: bezierGrid)
+                    if let bezierGrid = editor.bezierGrid, bezierGrid.show {
+                        BezierGridView(bezierGrid: bezierGrid)
                     }
                 }
                 
-                Button {
-                    showGrid.toggle()
-                } label: {
-                    Label("Show", systemImage: "grid")
+                // MARK: - Bezier Grid?
+                if let bezierGrid = editor.bezierGrid {
+                    HStack {
+                        Button {
+                            bezierGrid.show.toggle()
+                        } label: {
+                            Label("Show", systemImage: "grid")
+                        }
+                        
+                        //
+                        Text("Rows")
+                        Button {
+                            let rows = bezierGrid.rows
+                            let cols = bezierGrid.cols
+                            if rows < 10 {
+                                bezierGrid.updateGrid(rows: rows + 1, cols: cols)
+                            }
+                        } label: {
+                            Label("Add", systemImage: "plus")
+                        }
+                        
+                        Button {
+                            let rows = bezierGrid.rows
+                            let cols = bezierGrid.cols
+                            if rows > 3 {
+                                bezierGrid.updateGrid(rows: rows - 1, cols: cols)
+                            }
+                        } label: {
+                            Label("Remove", systemImage: "minus")
+                        }
+                        
+                        //
+                        Text("Cols")
+                        Button {
+                            let rows = bezierGrid.rows
+                            let cols = bezierGrid.cols
+                            if cols < 10 {
+                                bezierGrid.updateGrid(rows: rows, cols: cols + 1)
+                            }
+                        } label: {
+                            Label("Add", systemImage: "plus")
+                        }
+                        
+                        Button {
+                            let rows = bezierGrid.rows
+                            let cols = bezierGrid.cols
+                            if cols > 3 {
+                                bezierGrid.updateGrid(rows: rows, cols: cols - 1)
+                            }
+                        } label: {
+                            Label("Remove", systemImage: "minus")
+                        }
+                    }
                 }
                 
                 // MARK: - Transport

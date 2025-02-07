@@ -14,27 +14,27 @@ class XYZ: Editor {
     
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
-            .init(name: "Text", value: "Hello, world.", default: "Hello, world."),
-            .init(name: "Size", value: 800, range: 0...1000, default: 800),
-            .init(name: "x Offset", value: 0, range: -2000...2000, default: 0),
-            .init(name: "y Offset", value: 0, range: -2000...2000, default: 0),
-            .init(name: "X", value: 0, range: -3.14159...3.14159, default: 0),
-            .init(name: "Y", value: 0, range: -3.14159...3.14159, default: 0),
-            .init(name: "Z", value: 0, range: -3.14159...3.14159, default: 0),
-            .init(name: "Text Color", value: .black, default: .black),
-            .init(name: "BG Color", value: .white, default: .white),
+            .string(name: "Text", value: "Hello, world.", defaultValue: "Hello, world."),
+            .float(name: "Size", value: 800, range: 0...1000, defaultValue: 800),
+            .float(name: "x Offset", value: 0, range: -2000...2000, defaultValue: 0),
+            .float(name: "y Offset", value: 0, range: -2000...2000, defaultValue: 0),
+            .float(name: "X", value: 0, range: -3.14159...3.14159, defaultValue: 0),
+            .float(name: "Y", value: 0, range: -3.14159...3.14159, defaultValue: 0),
+            .float(name: "Z", value: 0, range: -3.14159...3.14159, defaultValue: 0),
+            .color(name: "Text Color", value: .black, defaultValue: .black),
+            .color(name: "BG Color", value: .white, defaultValue: .white),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         
-        let bgColor = params.main?.bgColor?.value.get() as! CGColor
-        //let textColor = params.main?.textColor?.value.get() as! CGColor
+        let bgColor = params.main?.bgColor?.asColor() ?? .white
+        //let textColor = params.main?.textColor?.asColor()
 
         context.background(bgColor, size: size)
         
-        let text = params.main?.text?.value.get() as? String ?? ""
-        let sz = params.main?.size?.value.get() as? CGFloat ?? 100
+        let text = params.main?.text?.asString() ?? ""
+        let sz = params.main?.size?.asFloat() ?? 100
         
         // Create a CTFont from the UIFont
         let ctFont = CTFontCreateWithName("SF Pro" as CFString, sz, nil)
@@ -45,14 +45,14 @@ class XYZ: Editor {
         // Save the current graphics state
         context.saveGState()
         
-        let xOff = params.main?.xOffset?.value.get() as? CGFloat ?? 0
-        let yOff = params.main?.yOffset?.value.get() as? CGFloat ?? 0
+        let xOff = params.main?.xOffset?.asFloat() ?? 0
+        let yOff = params.main?.yOffset?.asFloat() ?? 0
         let pos: CGPoint = .init(x: xOff, y: yOff)
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont)
         
-        let x = params.main?.x?.value.get() as? CGFloat ?? 0
-        let y = params.main?.y?.value.get() as? CGFloat ?? 0
-        let z = params.main?.z?.value.get() as? CGFloat ?? 0
+        let x = params.main?.x?.asFloat() ?? 0
+        let y = params.main?.y?.asFloat() ?? 0
+        let z = params.main?.z?.asFloat() ?? 0
         context.translateBy(x: pos.x, y: pos.y)
         setter.drawRot(in: context, x: x, y: y, z: z)
         
@@ -61,7 +61,7 @@ class XYZ: Editor {
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
-        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        let fontSize = params.main?.size?.asFloat() ?? 0
         return CTFontCreateWithName("SF Pro" as CFString, fontSize, nil)
     }
 }

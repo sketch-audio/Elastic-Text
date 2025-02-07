@@ -14,44 +14,44 @@ class Replicate: Editor {
     
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
-            .init(name: "Text", value: "HO\\nDU", default: "HO\\nDU"),
-            .init(name: "Size", value: 500, range: 100...2000, default: 500),
-            .init(name: "Rate", value: 2, range: 0.5...10, default: 2),
-            .init(name: "Amount X", value: 0, range: 0...0.5, default: 0),
-            .init(name: "Amount Y", value: 0, range: 0...0.5, default: 0),
-            .init(name: "Warp X", value: 0, range: -1...1, default: 0),
-            .init(name: "Warp Y", value: 0, range: -1...1, default: 0),
-            .init(name: "Leading", value: 0, range: -0.5...0.5, default: 0),
+            .string(name: "Text", value: "HO\\nDU", defaultValue: "HO\\nDU"),
+            .float(name: "Size", value: 500, range: 100...2000, defaultValue: 500),
+            .float(name: "Rate", value: 2, range: 0.5...10, defaultValue: 2),
+            .float(name: "Amount X", value: 0, range: 0...0.5, defaultValue: 0),
+            .float(name: "Amount Y", value: 0, range: 0...0.5, defaultValue: 0),
+            .float(name: "Warp X", value: 0, range: -1...1, defaultValue: 0),
+            .float(name: "Warp Y", value: 0, range: -1...1, defaultValue: 0),
+            .float(name: "Leading", value: 0, range: -0.5...0.5, defaultValue: 0),
             
-            .init(name: "BG Color", value: .white, default: .white),
-            .init(name: "Text Color 1", value: .black, default: .black),
-            .init(name: "Text Color 2", value: .black, default: .black),
-            .init(name: "Text Color 3", value: .black, default: .black),
-            .init(name: "Text Color 4", value: .black, default: .black),
-            .init(name: "Text Color 5", value: .black, default: .black),
+            .color(name: "BG Color", value: .white, defaultValue: .white),
+            .color(name: "Text Color 1", value: .black, defaultValue: .black),
+            .color(name: "Text Color 2", value: .black, defaultValue: .black),
+            .color(name: "Text Color 3", value: .black, defaultValue: .black),
+            .color(name: "Text Color 4", value: .black, defaultValue: .black),
+            .color(name: "Text Color 5", value: .black, defaultValue: .black),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
-        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        let bgColor = params.main?.bgColor?.asColor() ?? .white
         context.background(bgColor, size: size)
         
-        let text = params.main?.text?.value.get() as? String ?? ""
+        let text = params.main?.text?.asString() ?? ""
         let center: CGPoint = .init(x: size.width / 2, y: size.height / 2)
-        let rate = params.main?.rate?.value.get() as? CGFloat ?? 0.5
+        let rate = params.main?.rate?.asFloat() ?? 0.5
         
         
         var tx: CGFloat = .zero
         var ty: CGFloat = .zero
         
-        let leading = params.main?.leading?.value.get() as? CGFloat ?? 0
+        let leading = params.main?.leading?.asFloat() ?? 0
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont, leading: leading)
         
-        let textColor1 = params.main?.textColor1?.value.get() as! CGColor
-        let textColor2 = params.main?.textColor2?.value.get() as! CGColor
-        let textColor3 = params.main?.textColor3?.value.get() as! CGColor
-        let textColor4 = params.main?.textColor4?.value.get() as! CGColor
-        let textColor5 = params.main?.textColor5?.value.get() as! CGColor
+        let textColor1 = params.main?.textColor1?.asColor() ?? .black
+        let textColor2 = params.main?.textColor2?.asColor() ?? .black
+        let textColor3 = params.main?.textColor3?.asColor() ?? .black
+        let textColor4 = params.main?.textColor4?.asColor() ?? .black
+        let textColor5 = params.main?.textColor5?.asColor() ?? .black
 
         let colors = [textColor1, textColor2, textColor3, textColor4, textColor5]
         
@@ -85,7 +85,7 @@ class Replicate: Editor {
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
-        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        let fontSize = params.main?.size?.asFloat() ?? 0
         return CTFontCreateWithName("SF Pro Black" as CFString, fontSize, nil)
     }
     

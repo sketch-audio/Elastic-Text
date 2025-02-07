@@ -14,23 +14,23 @@ class Squishy: Editor {
     
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
-            .init(name: "Text", value: "HO\\nDU", default: "HO\\nDU"),
-            .init(name: "Size", value: 500, range: 0...2000, default: 500),
-            .init(name: "Rate", value: 2, range: 0.5...10, default: 2),
+            .string(name: "Text", value: "HO\\nDU", defaultValue: "HO\\nDU"),
+            .float(name: "Size", value: 500, range: 0...2000, defaultValue: 500),
+            .float(name: "Rate", value: 2, range: 0.5...10, defaultValue: 2),
             
-            .init(name: "Amount X", value: 0, range: 0...0.5, default: 0),
-            .init(name: "Amount Y", value: 0, range: 0...0.5, default: 0),
-            .init(name: "Warp X", value: 0, range: -1...1, default: 0),
-            .init(name: "Warp Y", value: 0, range: -1...1, default: 0),
-            .init(name: "Leading", value: 0, range: -0.5...0.5, default: 0),
-            .init(name: "Text Color", value: .black, default: .black),
-            .init(name: "BG Color", value: .white, default: .white),
+            .float(name: "Amount X", value: 0, range: 0...0.5, defaultValue: 0),
+            .float(name: "Amount Y", value: 0, range: 0...0.5, defaultValue: 0),
+            .float(name: "Warp X", value: 0, range: -1...1, defaultValue: 0),
+            .float(name: "Warp Y", value: 0, range: -1...1, defaultValue: 0),
+            .float(name: "Leading", value: 0, range: -0.5...0.5, defaultValue: 0),
+            .color(name: "Text Color", value: .black, defaultValue: .black),
+            .color(name: "BG Color", value: .white, defaultValue: .white),
         ])
     ])
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         
-        let bgColor = params.main?.bgColor?.value.get() as! CGColor
+        let bgColor = params.main?.bgColor?.asColor() ?? .white
         context.background(bgColor, size: size)
         
         // Generate uniformly spaced points
@@ -49,13 +49,13 @@ class Squishy: Editor {
             }
         }
         
-        let rate = params.main?.rate?.value.get() as? CGFloat ?? 50
+        let rate = params.main?.rate?.asFloat() ?? 50
         
-        let ampX = params.main?.amountX?.value.get() as? CGFloat ?? 0
-        let ampY = params.main?.amountY?.value.get() as? CGFloat ?? 0
+        let ampX = params.main?.amountX?.asFloat() ?? 0
+        let ampY = params.main?.amountY?.asFloat() ?? 0
 
-        let deltaX = cos(rate * t)*cos(rate * t)*cos(rate * t)//params.main?.warpX?.value.get() as? CGFloat ?? 0//
-        let deltaY = sin(rate * t)*sin(rate * t)*sin(rate * t)//params.main?.warpY?.value.get() as? CGFloat ?? 0//
+        let deltaX = cos(rate * t)*cos(rate * t)*cos(rate * t)//params.main?.warpX?.asFloat() ?? 0//
+        let deltaY = sin(rate * t)*sin(rate * t)*sin(rate * t)//params.main?.warpY?.asFloat() ?? 0//
         
         let map: (CGPoint) -> CGPoint = { point in
             let dx = ampX * sin(.pi * point.x / size.width)
@@ -72,7 +72,7 @@ class Squishy: Editor {
         context.setStrokeColor(red)
         //drawGrid(context: context, points: transformed, rows: Int(nX), columns: Int(nY))
         
-        let text = params.main?.text?.value.get() as? String ?? ""
+        let text = params.main?.text?.asString() ?? ""
         let center: CGPoint = .init(x: size.width / 2, y: size.height / 2)
         let tX = center.x
         let tY = center.y
@@ -81,7 +81,7 @@ class Squishy: Editor {
             .identity
             .translatedBy(x: tX, y: tY)
         
-        let leading = params.main?.leading?.value.get() as? CGFloat ?? 0
+        let leading = params.main?.leading?.asFloat() ?? 0
         let setter: Typesetter = .init(text: text, t: t, with: resolveFont, leading: leading)
         context.run(with: transform) {
 //            let blue: CGColor = .init(red: 0, green: 0, blue: 1, alpha: 0.1)
@@ -100,14 +100,14 @@ class Squishy: Editor {
                 return CGPoint(x: x, y: y)
             }
             
-            let textColor = params.main?.textColor?.value.get() as! CGColor
+            let textColor = params.main?.textColor?.asColor() ?? .black
             context.setFillColor(textColor)
             setter.draw(in: $0, textMode: .center, with: map2)
         }
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
-        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        let fontSize = params.main?.size?.asFloat() ?? 0
         return CTFontCreateWithName("SF Pro Black" as CFString, fontSize, nil)
     }
     

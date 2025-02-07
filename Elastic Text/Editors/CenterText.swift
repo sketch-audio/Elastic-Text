@@ -14,12 +14,12 @@ class CenterText: Editor {
     
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
-            .init(name: "Text", value: "Hello, world.", default: "Hello, world."),
-            .init(name: "Size", value: 800, range: 0...4000, default: 800),
-            .init(name: "x Offset", value: 0, range: -4000...4000, default: 0),
-            .init(name: "y Offset", value: 0, range: -4000...4000, default: 0),
-            .init(name: "Rotation", value: 0, range: -360...360, default: 0),
-            .init(name: "Shear X", value: 0, range: -2...2, default: 0),
+            .string(name: "Text", value: "Hello, world.", defaultValue: "Hello, world."),
+            .float(name: "Size", value: 800, range: 0...4000, defaultValue: 800),
+            .float(name: "x Offset", value: 0, range: -4000...4000, defaultValue: 0),
+            .float(name: "y Offset", value: 0, range: -4000...4000, defaultValue: 0),
+            .float(name: "Rotation", value: 0, range: -360...360, defaultValue: 0),
+            .float(name: "Shear X", value: 0, range: -2...2, defaultValue: 0),
         ])
     ])
     
@@ -29,11 +29,11 @@ class CenterText: Editor {
         
         let center: CGPoint = .init(x: size.width / 2, y: size.height / 2)
         
-        let text = params.main?.text?.value.get() as? String ?? ""
-        let xOff = params.main?.xOffset?.value.get() as? CGFloat ?? 0
-        let yOff = params.main?.yOffset?.value.get() as? CGFloat ?? 0
-        let rotation = params.main?.rotation?.value.get() as? CGFloat ?? 0
-        let shear = params.main?.shearX?.value.get() as? CGFloat ?? 0
+        let text = params.main?.text?.asString() ?? ""
+        let xOff = params.main?.xOffset?.asFloat() ?? 0
+        let yOff = params.main?.yOffset?.asFloat() ?? 0
+        let rotation = params.main?.rotation?.asFloat() ?? 0
+        let shear = params.main?.shearX?.asFloat() ?? 0
 
         let tX = center.x + xOff
         let tY = center.y + yOff
@@ -58,7 +58,7 @@ class CenterText: Editor {
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
-        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        let fontSize = params.main?.size?.asFloat() ?? 0
         return CTFontCreateWithName("SF Pro" as CFString, fontSize, nil)
     }
 }

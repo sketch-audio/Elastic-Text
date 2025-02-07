@@ -14,10 +14,10 @@ class Cube: Editor {
     
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
-            .init(name: "Size", value: 100, range: 0...500, default: 100),
-            .init(name: "Yaw", value: 0, range: -90...90, default: 0),
-            .init(name: "Pitch", value: 0, range: -90...90, default: 0),
-            .init(name: "Roll", value: 0, range: -90...90, default: 0),
+            .float(name: "Size", value: 100, range: 0...500, defaultValue: 100),
+            .float(name: "Yaw", value: 0, range: -90...90, defaultValue: 0),
+            .float(name: "Pitch", value: 0, range: -90...90, defaultValue: 0),
+            .float(name: "Roll", value: 0, range: -90...90, defaultValue: 0),
         ])
     ])
     
@@ -28,7 +28,7 @@ class Cube: Editor {
         context.background(.white, size: size)
         
         // Define the cube vertices in 3D space (x, y, z)
-        let size: CGFloat = params.main?.size?.value.get() as? CGFloat ?? 100
+        let size: CGFloat = params.main?.size?.asFloat() ?? 200
         let vertices = [
             CGPoint3D(x: -size, y: -size, z: -size),
             CGPoint3D(x: size, y: -size, z: -size),
@@ -40,9 +40,9 @@ class Cube: Editor {
             CGPoint3D(x: -size, y: size, z: size),
         ]
         
-        let yaw = params.main?.yaw?.value.get() as? CGFloat ?? 0
-        let pitch = params.main?.pitch?.value.get() as? CGFloat ?? 0
-        let roll = params.main?.roll?.value.get() as? CGFloat ?? 0
+        let yaw = params.main?.yaw?.asFloat() ?? 0
+        let pitch = params.main?.pitch?.asFloat() ?? 0
+        let roll = params.main?.roll?.asFloat() ?? 0
 
         // Apply camera rotation to the vertices
         let rotatedVertices = vertices.map { rotate3DPoint($0, yaw: yaw, pitch: pitch, roll: roll) }
@@ -109,7 +109,7 @@ class Cube: Editor {
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
-        let fontSize = params.main?.size?.value.get() as? CGFloat ?? 0
+        let fontSize = params.main?.size?.asFloat() ?? 0
         return CTFontCreateWithName("SF Pro" as CFString, fontSize, nil)
     }
 }
