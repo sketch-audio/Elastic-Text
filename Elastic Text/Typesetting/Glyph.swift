@@ -223,3 +223,25 @@ func translatePointByRotation(point: CGPoint, angleX: CGFloat, angleY: CGFloat, 
     // Project back to 2D (ignore z-coordinate)
     return CGPoint(x: vector[0], y: vector[1])
 }
+
+func printCGPath(_ path: CGPath) {
+    path.applyWithBlock { element in
+        let type = element.pointee.type
+        let points = element.pointee.points
+        
+        switch type {
+        case .moveToPoint:
+            print("Move to: \(points[0])")
+        case .addLineToPoint:
+            print("Line to: \(points[0])")
+        case .addQuadCurveToPoint:
+            print("Quad curve to: \(points[1]), control: \(points[0])")
+        case .addCurveToPoint:
+            print("Cubic curve to: \(points[2]), control1: \(points[0]), control2: \(points[1])")
+        case .closeSubpath:
+            print("Close path")
+        @unknown default:
+            print("Unknown path element")
+        }
+    }
+}
