@@ -30,7 +30,7 @@ struct ParametersView<E: Editor>: View {
 
 struct ParameterView: View {
     
-    @ObservedObject var parameter: AnyParameter
+    @State var parameter: AnyParameter
     @Environment(\.self) var environment
     
     init(_ parameter: AnyParameter) {
@@ -39,55 +39,35 @@ struct ParameterView: View {
     
     var body: some View {
         ZStack {
-            switch parameter.payload {
-            case let payload as FloatValue:
-                let binding: Binding<CGFloat> = .init(
-                    get: { parameter.asFloat() ?? 0 },
-                    set: { parameter.setValue($0) }
-                )
+            switch parameter.wrappedValue {
+            case let wrapped as FloatValue:
                 HStack(spacing: 0) {
-                    let w: CGFloat = 42
                     HStack {
                         Text(parameter.name)
                         Spacer()
                     }
-                    .frame(width: 1.5 * w)
+                    .frame(width: 64)
 
-                    Slider(value: binding, in: payload.range)
+                    Slider(value: $parameter.toFloat, in: wrapped.range)
                 }
             case _ as StringValue:
-                let binding: Binding<String> = .init(
-                    get: { parameter.asString() ?? "" },
-                    set: { parameter.setValue($0) }
-                )
                 HStack {
                     Text(parameter.name)
-                    TextField(parameter.name, text: binding)
+                    TextField(parameter.name, text: $parameter.toString)
                 }
             case _ as ColorValue:
-                let binding: Binding<Color> = .init(
-                    get: { Color(cgColor: parameter.asColor() ?? .red) },
-                    set: { color in
-                        let resolved = color.resolve(in: environment)
-                        parameter.setValue(resolved.cgColor)
-                    }
-                )
                 HStack {
-                    ColorPicker(selection: binding) {
+                    ColorPicker(selection: $parameter.toColor) {
                         HStack {
                             Text(parameter.name)
                             Spacer()
                         }
                     }
                 }
-            case let payload as IndexedValue:
-                let binding: Binding<Int> = .init(
-                    get: { parameter.asIndex() ?? 0 },
-                    set: { parameter.setValue($0) }
-                )
-                Picker(parameter.name, selection: binding) {
-                    ForEach(Array(payload.valueStrings.indices), id: \.self) { index in
-                        Text(payload.valueStrings[index])
+            case let wrapped as IndexedValue:
+                Picker(parameter.name, selection: $parameter.toIndex) {
+                    ForEach(Array(wrapped.valueStrings.indices), id: \.self) { index in
+                        Text(wrapped.valueStrings[index])
                             .tag(index)
                     }
                 }

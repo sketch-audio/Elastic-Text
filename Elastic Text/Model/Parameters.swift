@@ -7,19 +7,20 @@
 
 import CoreGraphics
 import Foundation
+import SwiftUI
 
-protocol ParameterValue {
+protocol ParameterValue: AnyObject {
     associatedtype Value
-    var value: Value { get }
+    var value: Value { get set }
     var defaultValue: Value { get }
-    mutating func setValue(_ value: Value)
-    mutating func restoreDefault()
+    func restoreDefault()
 }
 
-class AnyParameter: ObservableObject, Identifiable {
+@Observable
+class AnyParameter: Identifiable {
     //
     let name: String
-    @Published private(set) var payload: Any
+    private(set) var wrappedValue: Any
     
     private var setValueAction: ((Any) -> Void)? = nil
     private var restoreDefaultAction: (() -> Void)? = nil
@@ -31,23 +32,21 @@ class AnyParameter: ObservableObject, Identifiable {
 
     init<T: ParameterValue>(name: String, _ value: T) {
         self.name = name
-        self.payload = value
+        self.wrappedValue = value
         
-        self.setValueAction = { [weak self] value in
+        self.setValueAction = { [weak self] in
             guard let self else { return }
             
-            if var typed = payload as? T, let x = value as? T.Value {
-                typed.setValue(x)
-                payload = typed // Force refresh.
+            if let typed = wrappedValue as? T, let value = $0 as? T.Value {
+                typed.value = value
             }
         }
         
         self.restoreDefaultAction = { [weak self] in
             guard let self else { return }
             
-            if var typed = payload as? T {
+            if let typed = wrappedValue as? T {
                 typed.restoreDefault()
-                payload = typed // Force refresh.
             }
         }
     }
@@ -69,7 +68,12 @@ extension AnyParameter {
     }
     
     func asFloat() -> CGFloat? {
-        return (payload as? FloatValue)?.value
+        return (wrappedValue as? FloatValue)?.value
+    }
+    
+    var toFloat: CGFloat {
+        get { asFloat() ?? 0 }
+        set { setValue(newValue as Any) }
     }
     
     static func string(name: String, value: String, defaultValue: String) -> AnyParameter {
@@ -77,7 +81,12 @@ extension AnyParameter {
     }
     
     func asString() -> String? {
-        return (payload as? StringValue)?.value
+        return (wrappedValue as? StringValue)?.value
+    }
+    
+    var toString: String {
+        get { asString() ?? "" }
+        set { setValue(newValue as Any) }
     }
     
     static func color(name: String, value: CGColor, defaultValue: CGColor) -> AnyParameter {
@@ -85,7 +94,12 @@ extension AnyParameter {
     }
     
     func asColor() -> CGColor? {
-        return (payload as? ColorValue)?.value
+        return (wrappedValue as? ColorValue)?.value
+    }
+    
+    var toColor: Color {
+        get { Color(cgColor: asColor() ?? .red) }
+        set { setValue(newValue.cgColor as Any) }
     }
     
     static func indexed(name: String, value: Int, valueStrings: [String], defaultValue: Int) -> AnyParameter {
@@ -93,13 +107,19 @@ extension AnyParameter {
     }
     
     func asIndex() -> Int? {
-        return (payload as? IndexedValue)?.value
+        return (wrappedValue as? IndexedValue)?.value
+    }
+    
+    var toIndex: Int {
+        get { asIndex() ?? 0 }
+        set { setValue(newValue as Any) }
     }
 }
 
 // MARK: - Values
 
-struct FloatValue: ParameterValue {
+@Observable
+class FloatValue: ParameterValue {
     var value: CGFloat
     let range: ClosedRange<CGFloat>
     let defaultValue: CGFloat
@@ -110,16 +130,13 @@ struct FloatValue: ParameterValue {
         self.defaultValue = defaultValue
     }
     
-    mutating func setValue(_ value: CGFloat) {
-        self.value = value
-    }
-    
-    mutating func restoreDefault() {
+    func restoreDefault() {
         value = defaultValue
     }
 }
 
-struct StringValue: ParameterValue {
+@Observable
+class StringValue: ParameterValue {
     var value: String
     let defaultValue: String
     
@@ -128,16 +145,13 @@ struct StringValue: ParameterValue {
         self.defaultValue = defaultValue
     }
     
-    mutating func setValue(_ value: String) {
-        self.value = value
-    }
-    
-    mutating func restoreDefault() {
+    func restoreDefault() {
         value = defaultValue
     }
 }
 
-struct ColorValue: ParameterValue {
+@Observable
+class ColorValue: ParameterValue {
     var value: CGColor
     let defaultValue: CGColor
     
@@ -146,16 +160,13 @@ struct ColorValue: ParameterValue {
         self.defaultValue = defaultValue
     }
     
-    mutating func setValue(_ value: CGColor) {
-        self.value = value
-    }
-    
-    mutating func restoreDefault() {
+    func restoreDefault() {
         value = defaultValue
     }
 }
 
-struct IndexedValue: ParameterValue {
+@Observable
+class IndexedValue: ParameterValue {
     var value: Int
     let valueStrings: [String]
     let defaultValue: Int
@@ -166,11 +177,7 @@ struct IndexedValue: ParameterValue {
         self.defaultValue = defaultValue
     }
     
-    mutating func setValue(_ value: Int) {
-        self.value = value
-    }
-    
-    mutating func restoreDefault() {
+    func restoreDefault() {
         value = defaultValue
     }
 }
