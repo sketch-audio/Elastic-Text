@@ -65,7 +65,7 @@ class Glyph {
             
             context.addPath(mapped)
             //context.setFillColor(.black)
-            context.drawPath(using: .fill)
+            context.drawPath(using: .fillStroke)
         }
 //        if let path = CTFontCreatePathForGlyph(ctFont, cgGlyph, nil) {
 //            context.translateBy(x: position.x, y: position.y)

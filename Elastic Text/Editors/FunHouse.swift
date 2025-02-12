@@ -10,11 +10,20 @@ import CoreText
 
 class FunHouse: Editor {
     
+    private static let fonts: [String] = [
+        "SF Pro",
+        "OrbitMaxenceDuterne-Regular",
+        "SpaceGrotesk-Medium",
+        "Sporting Grotesque",
+        "Poppins-Medium"
+    ]
+    
     let name: String = "Fun House"
     
     let params: AllParameters = .init(groups: [
         .init(name: "Main", parameters: [
             .string(name: "Text", value: "HO\\nDU", defaultValue: "HO\\nDU"),
+            .indexed(name: "Font", value: 0, valueStrings: FunHouse.fonts, defaultValue: 0),
             .float(name: "Size", value: 500, range: 0...2000, defaultValue: 500),
             .float(name: "Offset X", value: 0, range: -1000...1000, defaultValue: 0),
             .float(name: "Offset Y", value: 0, range: -2000...2000, defaultValue: 0),
@@ -25,6 +34,13 @@ class FunHouse: Editor {
     ])
     
     var bezierGrid: BezierGrid? = .init(rows: 6, cols: 4)
+    
+    init() {
+        FontLoader.registerFont(named: "OrbitMaxenceDuterne-Regular", ext: "ttf")
+        FontLoader.registerFont(named: "SpaceGrotesk-Medium", ext: "ttf")
+        FontLoader.registerFont(named: "SportingGrotesque-Regular", ext: "ttf")
+        FontLoader.registerFont(named: "Poppins-Medium", ext: "ttf")
+    }
     
     func render(context: CGContext, size: CGSize, t: CGFloat) {
         
@@ -60,13 +76,19 @@ class FunHouse: Editor {
             
             let textColor = params.main?.textColor?.asColor() ?? .black
             context.setFillColor(textColor)
+            context.setStrokeColor(textColor)
+            context.setLineWidth(1)
             setter.draw(in: $0, textMode: .left, with: map)
         }
     }
     
     func resolveFont(for position: GlyphPosition, t: CGFloat) -> CTFont {
+        //
+        let index = params.main?.font?.asIndex() ?? 0
+        let fontName = Self.fonts[index]
+        
         let fontSize = params.main?.size?.asFloat() ?? 0
-        return CTFontCreateWithName("SF Pro Black" as CFString, fontSize, nil)
+        return CTFontCreateWithName(fontName as CFString, fontSize, nil)
     }
     
     private func remap(_ point: CGPoint, in size: CGSize) -> CGPoint {
