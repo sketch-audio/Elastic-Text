@@ -73,7 +73,7 @@ class Replicate: Editor {
                     
                     //let textColor = params.main?.textColor?.value.get() as?  ?? .black
                     context.setFillColor(color)
-                    setter.draw(in: $0, textMode: .left, with: nil)
+                    setter.draw(in: $0, rectMode: .corner, with: nil)
                 }
                 
                 ty += setter.size.height

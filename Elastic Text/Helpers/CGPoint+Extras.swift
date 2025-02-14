@@ -7,11 +7,18 @@
 
 import CoreGraphics
 
+/// A two-dimensional map.
+typealias Map2D = (CGPoint) -> CGPoint
+
 extension CGPoint {
-    
     /// Initialize with polar coordinates.
     init(r: CGFloat, theta: CGFloat, relativeTo origin: CGPoint = .zero) {
         self.init(x: origin.x + r * cos(theta), y: origin.y - r * sin(theta))
+    }
+    
+    /// Get the midpoint of two points.
+    static func midpoint(_ a: CGPoint, _ b: CGPoint) -> CGPoint {
+        return .init(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2)
     }
     
     /// Get the distance to a point.
@@ -37,9 +44,11 @@ extension CGPoint {
     func toUnit(from size: CGSize) -> CGPoint {
         return .init(x: self.x / size.width, y: self.y / size.height)
     }
+}
     
-    // MARK: - Addition & Subtraction
-    
+// MARK: - Addition & Subtraction
+
+extension CGPoint {
     /// Add
     static func +(lhs: CGPoint, rhs: CGPoint) -> CGPoint {
         return CGPoint(x: lhs.x + rhs.x, y: lhs.y + rhs.y)

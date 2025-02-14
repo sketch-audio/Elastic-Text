@@ -102,7 +102,8 @@ class Squishy: Editor {
             
             let textColor = params.main?.textColor?.asColor() ?? .black
             context.setFillColor(textColor)
-            setter.draw(in: $0, textMode: .center, with: map2)
+            context.setStrokeColor(textColor)
+            setter.draw(in: $0, rectMode: .center, with: map2)
         }
     }
     

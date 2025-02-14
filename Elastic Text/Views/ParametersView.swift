@@ -71,6 +71,12 @@ struct ParameterView: View {
                             .tag(index)
                     }
                 }
+            case _ as BoolValue:
+                HStack {
+                    Text(parameter.name)
+                    Spacer()
+                    Toggle("", isOn: $parameter.toBool) // Label trailing on macOS.
+                }
             default:
                 EmptyView()
             }

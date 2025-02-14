@@ -9,92 +9,130 @@ import CoreGraphics
 import CoreText
 import Foundation
 
-struct TypographicBounds {
-    let ascent: CGFloat
-    let descent: CGFloat
-    let leading: CGFloat
-}
-
-// MARK: - Line
 class Line {
     
+    private let tag: Int
+    private let text: String
+    
     private(set) var glyphs: [Glyph]
+    
+    private(set) var position: CGPoint
     private(set) var size: CGSize
     private(set) var typographicBounds: TypographicBounds
     
-    init(position: ArrayPosition, text: String, t: CGFloat, with fontResolver: FontResolver) {
-        // To be filled
-        self.glyphs = []
+    init(tag: Int, text: String, t: CGFloat, with fontResolver: FontResolver, tracking: CGFloat = 0) {
+        //
+        self.tag = tag
+        self.text = text
         
         //
-        let attributedLine = NSMutableAttributedString(string: text)
+        let attributedString = NSMutableAttributedString(string: text)
+        let numGlyphs = text.count
         
         var fonts: [CTFont] = []
         
         // Add attributes
-        for (index, _) in text.enumerated() {
-            let range: NSRange = .init(location: index, length: 1)
+        for i in 0..<numGlyphs {
+            // Resolve font for glyph.
+            let range: NSRange = .init(location: i, length: 1)
+            let font = fontResolver(.init(char: i, line: tag), t)
             
-            let pos: ArrayPosition = .init(index: index, count: text.count)
-            let font = fontResolver(.init(char: pos, line: position), t)
+            // Set attributes
+            let attributes: [NSAttributedString.Key: Any] = [.font: font]
+            attributedString.addAttributes(attributes, range: range)
             
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: font
-            ]
-            
-            attributedLine.addAttributes(attributes, range: range)
+            // Retain font.
             fonts.append(font)
         }
         
         // CoreText does typesetting so we get kerning.
-        let ctLine = CTLineCreateWithAttributedString(attributedLine)
+        let line: CTLine = .create(with: attributedString)
         
-        // Go through runs to extract glyphs.
-        let runs = CTLineGetGlyphRuns(ctLine) as! [CTRun]
+        let positions = line.positions // Untracked, relative to baseline.
+        let cgGlyphs = line.cgGlyphs
         
-        struct CTRunElement {
-            let cgGlyph: CGGlyph
-            let position: CGPoint
+        // Generate the flip transform for this line.
+        let flipTransform: CGAffineTransform = .identity
+            .translatedBy(x: 0, y: line.ascent)
+            .scaledBy(x: 1, y: -1)
+        
+        // Extract the glyphs.
+        self.glyphs = []
+        for i in 0..<numGlyphs {
+            //
+            let cgGlyph = cgGlyphs[i]
+            let font = fonts[i]
+            
+            // This position is in the flipped space.
+            let position = positions[i]
+            
+            // Apply tracking
+            let trackingOffset = CGFloat(i) * tracking
+            let trackedPosition: CGPoint = .init(
+                x: position.x + trackingOffset,
+                y: position.y
+            )
+            
+            glyphs.append(.init(font: font, glyph: cgGlyph, baselineRelativePosition: trackedPosition, flipTransform: flipTransform))
         }
-        var elements: [CTRunElement] = []
+        
+        // Since we're doing tracking manually, we need to compute our size and typographic bounds here.
+        let untrackedBounds = line.typographicBounds
+        let totalTracking = CGFloat(numGlyphs - 1) * tracking
+        
+        let totalWidth = untrackedBounds.width + totalTracking
+        let totalHeight = untrackedBounds.ascent + untrackedBounds.descent + untrackedBounds.leading
+        
+        // Position may be translated later by "rebake"
+        position = .zero
+        size = .init(width: totalWidth, height: totalHeight)
+        typographicBounds = .init(
+            width: totalWidth,
+            ascent: untrackedBounds.ascent,
+            descent: untrackedBounds.descent,
+            leading: untrackedBounds.leading
+        )
+    }
+    
+    func draw(in context: CGContext, with map: ((CGPoint) -> CGPoint)? = nil, debug: Bool = false) {
+        //
+        if debug {
+            showDebugInfo(in: context)
+        }
+        
+        //
+        for glyph in glyphs {
+            glyph.draw(in: context, with: map, debug: debug)
+        }
+    }
+    
+    func bake(with transform: CGAffineTransform) {
+        position = .init(x: transform.tx, y: transform.ty) // Set line position.
+        for glyph in glyphs {
+            glyph.bake(with: transform) // Reset and translate glyphs.
+        }
+    }
+}
 
-        for run in runs {
-            let glyphCount = CTRunGetGlyphCount(run)
-            var cgGlyphs: [CGGlyph] = .init(repeating: 0, count: glyphCount)
-            var positions: [CGPoint] = .init(repeating: .zero, count: glyphCount)
-            
-            CTRunGetGlyphs(run, .init(location: 0, length: 0), &cgGlyphs)
-            CTRunGetPositions(run, .init(location: 0, length: 0), &positions)
-            
-            let runElements: [CTRunElement] = zip(cgGlyphs, positions).map { .init(cgGlyph: $0, position: $1) }
-            elements.append(contentsOf: runElements)
-        }
+// MARK: - Debug
+
+extension Line {
+    //
+    private func showDebugInfo(in context: CGContext) {
+        context.saveGState()
+        defer { context.restoreGState() }
         
-        let glyphs: [Glyph] = zip(elements, fonts).map {
-            let pos: CGPoint = .init(x: $0.position.x, y: $0.position.y)
-            return .init($0.cgGlyph, font: $1, position: pos)
-        }
-        self.glyphs.append(contentsOf: glyphs)
+        // Line bounding box.
+        let rect: CGRect = .init(x: position.x, y: position.y, width: size.width, height: size.height)
+        context.setStrokeColor(.red)
+        context.stroke(rect, width: 4)
         
-        // Get typographic bounds
-        var ascent: CGFloat = 0
-        var descent: CGFloat = 0
-        var leading: CGFloat = 0
-        let lineWidth = CTLineGetTypographicBounds(ctLine, &ascent, &descent, &leading)
-        
-        size = .init(width: lineWidth, height: ascent + descent + leading)
-        typographicBounds = .init(ascent: ascent, descent: descent, leading: leading)
-    }
-    
-    func draw(in context: CGContext, with map: ((CGPoint) -> CGPoint)? = nil) {
-        for glyph in glyphs {
-            glyph.draw(in: context, with: map)
-        }
-    }
-    
-    func rebake(with transform: CGAffineTransform) {
-        for glyph in glyphs {
-            glyph.rebake(with: transform)
-        }
+        // Line text baseline.
+        let width = typographicBounds.width
+        let baseline = position.y + typographicBounds.ascent
+        context.move(to: .init(x: position.x, y: baseline))
+        context.addLine(to: .init(x: position.x + width, y: baseline))
+        context.setStrokeColor(.black)
+        context.strokePath()
     }
 }

@@ -72,25 +72,25 @@ class Cube: Editor {
     }
     
     func rotate3DPoint(_ point: CGPoint3D, yaw: CGFloat, pitch: CGFloat, roll: CGFloat) -> CGPoint3D {
-            // Convert angles to radians
-            let yawRad = yaw * .pi / 180
-            let pitchRad = pitch * .pi / 180
-            let rollRad = roll * .pi / 180
-            
-            // Rotation around the Y-axis (yaw)
-            let x1 = point.x * cos(yawRad) - point.z * sin(yawRad)
-            let z1 = point.x * sin(yawRad) + point.z * cos(yawRad)
-            
-            // Rotation around the X-axis (pitch)
-            let y1 = point.y * cos(pitchRad) - z1 * sin(pitchRad)
-            let z2 = point.y * sin(pitchRad) + z1 * cos(pitchRad)
-            
-            // Rotation around the Z-axis (roll)
-            let x2 = x1 * cos(rollRad) - y1 * sin(rollRad)
-            let y2 = x1 * sin(rollRad) + y1 * cos(rollRad)
-            
-            return CGPoint3D(x: x2, y: y2, z: z2)
-        }
+        // Convert angles to radians
+        let yawRad = yaw * .pi / 180
+        let pitchRad = pitch * .pi / 180
+        let rollRad = roll * .pi / 180
+        
+        // Rotation around the Y-axis (yaw)
+        let x1 = point.x * cos(yawRad) - point.z * sin(yawRad)
+        let z1 = point.x * sin(yawRad) + point.z * cos(yawRad)
+        
+        // Rotation around the X-axis (pitch)
+        let y1 = point.y * cos(pitchRad) - z1 * sin(pitchRad)
+        let z2 = point.y * sin(pitchRad) + z1 * cos(pitchRad)
+        
+        // Rotation around the Z-axis (roll)
+        let x2 = x1 * cos(rollRad) - y1 * sin(rollRad)
+        let y2 = x1 * sin(rollRad) + y1 * cos(rollRad)
+        
+        return CGPoint3D(x: x2, y: y2, z: z2)
+    }
     
     private func project3DTo2D(_ point: CGPoint3D, rect: CGRect) -> CGPoint {
         // Perspective projection parameters

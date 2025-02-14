@@ -54,7 +54,7 @@ class XYZ: Editor {
         let y = params.main?.y?.asFloat() ?? 0
         let z = params.main?.z?.asFloat() ?? 0
         context.translateBy(x: pos.x, y: pos.y)
-        setter.drawRot(in: context, x: x, y: y, z: z)
+        //setter.drawRot(in: context, x: x, y: y, z: z)
         
         // Restore the graphics state
         context.restoreGState()

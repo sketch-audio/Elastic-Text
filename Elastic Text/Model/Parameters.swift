@@ -114,6 +114,19 @@ extension AnyParameter {
         get { asIndex() ?? 0 }
         set { setValue(newValue as Any) }
     }
+    
+    static func boolean(name: String, value: Bool, defaultValue: Bool) -> AnyParameter {
+        return .init(name: name, BoolValue(value: value, defaultValue: defaultValue))
+    }
+    
+    func asBool() -> Bool? {
+        return (wrappedValue as? BoolValue)?.value
+    }
+    
+    var toBool: Bool {
+        get { asBool() ?? false }
+        set { setValue(newValue as Any) }
+    }
 }
 
 // MARK: - Values
@@ -174,6 +187,21 @@ class IndexedValue: ParameterValue {
     init(value: Int, valueStrings: [String], defaultValue: Int) {
         self.value = value
         self.valueStrings = valueStrings
+        self.defaultValue = defaultValue
+    }
+    
+    func restoreDefault() {
+        value = defaultValue
+    }
+}
+
+@Observable
+class BoolValue: ParameterValue {
+    var value: Bool
+    let defaultValue: Bool
+    
+    init(value: Bool, defaultValue: Bool) {
+        self.value = value
         self.defaultValue = defaultValue
     }
     

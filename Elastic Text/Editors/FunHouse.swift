@@ -27,6 +27,9 @@ class FunHouse: Editor {
             .float(name: "Size", value: 500, range: 0...2000, defaultValue: 500),
             .float(name: "Offset X", value: 0, range: -1000...1000, defaultValue: 0),
             .float(name: "Offset Y", value: 0, range: -2000...2000, defaultValue: 0),
+            .float(name: "Rotation", value: 0, range: -360...360, defaultValue: 0),
+            .float(name: "Shear X", value: 0, range: -2...2, defaultValue: 0),
+            .float(name: "Tracking", value: 0, range: -25...25, defaultValue: 0),
             .float(name: "Leading", value: 0, range: -0.5...0.5, defaultValue: 0),
             .color(name: "Text Color", value: .black, defaultValue: .black),
             .color(name: "BG Color", value: .white, defaultValue: .white),
@@ -47,38 +50,51 @@ class FunHouse: Editor {
         let bgColor = params.main?.bgColor?.asColor() ?? .white
         context.background(bgColor, size: size)
         
-        let offX = params.main?.offsetX?.asFloat() ?? 0
-        let offY = params.main?.offsetY?.asFloat() ?? 0
-        
-        let map: (CGPoint) -> CGPoint = { [weak self] point in
-            let tp: CGPoint = .init(x: point.x + offX, y: point.y - offY)
-            let mp = self?.remap(tp, in: size) ?? .zero
-            let ip: CGPoint = .init(x: mp.x - offX, y: mp.y + offY)
-            return ip
-        }
-        
         //
         let text = params.main?.text?.asString() ?? ""
+        let tracking = params.main?.tracking?.asFloat() ?? 0
+        let leading = params.main?.leading?.asFloat() ?? 0
+        
+        let setter: Typesetter = .init(text: text, t: t, with: resolveFont, tracking: tracking, leading: leading)
+        
+        //
         let center: CGPoint = .init(x: size.width / 2, y: size.height / 2)
-//        let tX = center.x
-//        let tY = center.y
+        
+        let xOff = params.main?.offsetX?.asFloat() ?? 0
+        let yOff = params.main?.offsetY?.asFloat() ?? 0
+        let rotation = params.main?.rotation?.asFloat() ?? 0
+        let shear = params.main?.shearX?.asFloat() ?? 0
+        
+        // Setter has to be in corner mode.
+        let tX = center.x + xOff - setter.size.width / 2
+        let tY = center.y + yOff - setter.size.height / 2
+        
+        let textCenter: CGPoint = .init(x: setter.size.width / 2, y: setter.size.height / 2)
         
         let transform: CGAffineTransform =
             .identity
-            .translatedBy(x: offX, y: offY)
-        
-        let leading = params.main?.leading?.asFloat() ?? 0
-        let setter: Typesetter = .init(text: text, t: t, with: resolveFont, leading: leading)
+            .shearedHorizontally(by: -shear, about: center.y + yOff)
+            .translatedBy(x: tX, y: tY)
+            .rotated(by: CGFloat.pi * -rotation / 180, about: textCenter)
+
         context.run(with: transform) {
-//            let blue: CGColor = .init(red: 0, green: 0, blue: 1, alpha: 0.1)
-//            $0.setFillColor(blue)
-//            $0.rect(x: 0, y: 0, w: setter.size.width, h: setter.size.height, mode: .center)
             
+            let map: Map2D = { [weak self] point in
+                guard let self else { return .zero }
+                let untransformed = point.applying(transform)
+                let mapped = remap(untransformed, in: size)
+                let retransformed = mapped.applying(transform.inverted())
+                return retransformed
+            }
+            
+            //
             let textColor = params.main?.textColor?.asColor() ?? .black
             context.setFillColor(textColor)
             context.setStrokeColor(textColor)
             context.setLineWidth(1)
-            setter.draw(in: $0, textMode: .left, with: map)
+            
+            //
+            setter.draw(in: $0, rectMode: .corner, with: map)
         }
     }
     
@@ -95,7 +111,7 @@ class FunHouse: Editor {
         guard let bezierGrid else { return point }
         
         let xReal = point.x
-        let yReal = -1 * point.y
+        let yReal = point.y
         
         let rows = bezierGrid.rows
         let cols = bezierGrid.cols
@@ -139,8 +155,8 @@ class FunHouse: Editor {
         let c8_11 = [v01.topControlPoint, c9, c10, v11.topControlPoint]
         let c12_15 = [v01.position, v01.trailingControlPoint, v11.leadingControlPoint, v11.position]
         
-        let phat = bezierSurface(controlPoints: [c0_3, c4_7, c8_11, c12_15], u: u, v: v)
-        return .init(x: phat.x, y: -1 * phat.y).fromUnit(to: size)
+        let pHat = bezierSurface(controlPoints: [c0_3, c4_7, c8_11, c12_15], u: u, v: v)
+        return pHat.fromUnit(to: size)
     }
     
     // Function to evaluate a Bézier curve using De Casteljau's algorithm
