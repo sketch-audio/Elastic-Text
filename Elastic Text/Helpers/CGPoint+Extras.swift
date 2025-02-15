@@ -10,6 +10,13 @@ import CoreGraphics
 /// A two-dimensional map.
 typealias Map2D = (CGPoint) -> CGPoint
 
+/// A point in three-dimensional space.
+struct CGPoint3D {
+    var x: CGFloat
+    var y: CGFloat
+    var z: CGFloat
+}
+
 extension CGPoint {
     /// Initialize with polar coordinates.
     init(r: CGFloat, theta: CGFloat, relativeTo origin: CGPoint = .zero) {
