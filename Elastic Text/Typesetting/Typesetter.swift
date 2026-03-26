@@ -75,6 +75,15 @@ class Typesetter {
             line.draw(in: context, with: map, debug: debug)
         }
     }
+    
+    func draw(in context: CGContext, along alongPath: CGPath, debug: Bool = false) {
+        context.saveGState()
+        defer { context.restoreGState() }
+        
+        for line in lines {
+            line.draw(in: context, along: alongPath, debug: debug)
+        }
+    }
 }
 
 // MARK: - TextAlignment

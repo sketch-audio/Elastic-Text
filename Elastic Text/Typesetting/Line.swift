@@ -49,7 +49,7 @@ class Line {
         let line: CTLine = .create(with: attributedString)
         
         let positions = line.positions // Untracked, relative to baseline.
-        let cgGlyphs = line.cgGlyphs
+        let cgGlyphs = line.cgGlyphs // If there are ligatures, this will not have the same size as numGlyphs!!!
         
         // Generate the flip transform for this line.
         let flipTransform: CGAffineTransform = .identity
@@ -58,10 +58,10 @@ class Line {
         
         // Extract the glyphs.
         self.glyphs = []
-        for i in 0..<numGlyphs {
+        for i in 0..<cgGlyphs.count {
             //
             let cgGlyph = cgGlyphs[i]
-            let font = fonts[i]
+            let font = fonts[i] // Will be misaligned after ligatures.
             
             // This position is in the flipped space.
             let position = positions[i]
@@ -103,6 +103,12 @@ class Line {
         //
         for glyph in glyphs {
             glyph.draw(in: context, with: map, debug: debug)
+        }
+    }
+    
+    func draw(in context: CGContext, along alongPath: CGPath, debug: Bool = false) {
+        for glyph in glyphs {
+            glyph.draw(in: context, along: alongPath, debug: debug)
         }
     }
     

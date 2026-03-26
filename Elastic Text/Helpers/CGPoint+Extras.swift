@@ -76,3 +76,13 @@ extension CGPoint {
         lhs = lhs - rhs
     }
 }
+
+extension CGPoint {
+    static func *(lhs: CGPoint, rhs: CGFloat) -> CGPoint {
+        return CGPoint(x: lhs.x * rhs, y: lhs.y * rhs)
+    }
+    
+    static func *(lhs: CGFloat, rhs: CGPoint) -> CGPoint {
+        return CGPoint(x: rhs.x * lhs, y: rhs.y * lhs)
+    }
+}
