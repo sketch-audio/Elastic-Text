@@ -9,6 +9,11 @@ import SwiftUI
 
 @main
 struct Elastic_TextApp: App {
+    init() {
+        FontLoader.loadAll()
+        FontRegistry.shared.loadLibrary()
+    }
+
     var body: some Scene {
         WindowGroup {
             ContentView()

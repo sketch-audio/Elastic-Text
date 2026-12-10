@@ -25,7 +25,7 @@ extension Editor {
 
 // MARK: - Editor Types
 enum EditorType: Int, CaseIterable, Identifiable {
-    case centerText, cube, circle, xyz, squishy, replicate, funHouse, quilt
+    case centerText, cube, circle, xyz, squishy, replicate, funHouse, quilt, googleFonts
     
     var name: String {
         switch self {
@@ -45,6 +45,8 @@ enum EditorType: Int, CaseIterable, Identifiable {
             "Fun House"
         case .quilt:
             "Quilt"
+        case .googleFonts:
+            "Google Fonts"
         }
     }
     
